@@ -72,6 +72,26 @@ int main()
             y = y - stapgrootte;
             tft.fillCircle(x, y, radius, oranje);
         }
+        
+        if (x > 320)
+        {
+            x = 315;
+        }
+
+        if (x < 0)
+        {
+            x = 5;
+        }
+
+        if (y < 0)
+        {
+            y = 5;
+        }
+
+        if (y > 240)
+        {
+            y = 235;
+        }
 
         delay(100);
     }
