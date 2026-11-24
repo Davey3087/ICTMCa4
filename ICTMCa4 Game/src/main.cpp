@@ -41,5 +41,40 @@ int main()
     init();
     setup();
 
+    for(; ;)
+    {
+        nunchuk.update();
+
+        if (nunchuk.joyX() == left) 
+        {
+            tft.fillCircle(x, y, radius, paars);
+            x = x - stapgrootte;
+            tft.fillCircle(x, y, radius, oranje);
+        }
+
+        if (nunchuk.joyX() == right) 
+        {
+            tft.fillCircle(x, y, radius, paars);
+            x = x + stapgrootte;
+            tft.fillCircle(x, y, radius, oranje);
+        }
+
+        if (nunchuk.joyY() == down) 
+        {
+            tft.fillCircle(x, y, radius, paars);
+            y = y + stapgrootte;
+            tft.fillCircle(x, y, radius, oranje);
+        }
+
+        if (nunchuk.joyY() == up) 
+        {
+            tft.fillCircle(x, y, radius, paars);
+            y = y - stapgrootte;
+            tft.fillCircle(x, y, radius, oranje);
+        }
+
+        delay(100);
+    }
+
     return 0;
 }
