@@ -36,3 +36,10 @@ void setup()
     Serial.println(F("Nunchuk found!"));
 }
 
+int main()
+{
+    init();
+    setup();
+
+    return 0;
+}
