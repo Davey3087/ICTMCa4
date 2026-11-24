@@ -1,20 +1,23 @@
 #include <Arduino.h>
+#include <NintendoExtensionCtrl.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
 
-// put function declarations here:
-int myFunction(int, int);
+#define stapgrootte 10
+#define radius
+#define paars ILI9341_PURPLE
+#define oranje ILI9341_ORANGE
+#define startx 160
+#define starty 120
+#define left 3
+#define right 252
+#define up 253
+#define down 2
 
-void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
-}
+Nunchuk nunchuk;
+Adafruit_ILI9341 tft(10,9);
 
-void loop() {
-  // put your main code here, to run repeatedly:
-}
+int16_t x = startx;
+int16_t y = starty;
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
-}
 
-// Test commit tekst
