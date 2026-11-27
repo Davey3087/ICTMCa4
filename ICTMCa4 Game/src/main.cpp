@@ -3,98 +3,151 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
 
-#define stapgrootte 10
-#define radius 10
-#define paars ILI9341_PURPLE
-#define oranje ILI9341_ORANGE
-#define startx 160
-#define starty 120
-#define left 3
-#define right 252
-#define up 253
-#define down 2
+#define cursor_step_size 10U
+#define cursor_radius 10U
+#define cursor_startx 160U
+#define cursor_starty 120U
+#define cursor_update_delay 100U
 
+#define purple ILI9341_PURPLE
+#define orange ILI9341_ORANGE
+
+#define nunchuk_left 3U
+#define nunchuk_right 252U
+#define nunchuk_up 253U
+#define nunchuk_down 2U
+
+#define baudrate 115200U
+
+#define nunchuk_polling_delay 1000U
+
+#define lcd_y_max 240U
+#define lcd_x_max 320U
+#define lcd_y_min 0U
+#define lcd_x_min 0U
+#define lcd_edge_buffer 5U
+#define lcd_rotation 1U
+#define lcd_pin_cs 10U
+#define lcd_pin_dc 9U
+
+// Init nunchuk and display
 Nunchuk nunchuk;
-Adafruit_ILI9341 tft(10,9);
+Adafruit_ILI9341 tft(lcd_pin_cs, lcd_pin_dc);
 
-int16_t x = startx;
-int16_t y = starty;
+// Cursor position
+int16_t cursor_pos_x = cursor_startx;
+int16_t cursor_pos_y = cursor_starty;
 
+// Init serial, display and nunchuk
 void setup()
 {
-    Serial.begin(115200);
-    nunchuk.begin();
-    tft.begin();
-    tft.setRotation(1);
-    tft.fillScreen(paars);
-    tft.fillCircle(x, y, radius, oranje);
+    // Init serial
+    Serial.begin(baudrate);
 
+    // Init nunchuk
+    nunchuk.begin();
+
+    // Init display
+    tft.begin();
+    tft.setRotation(lcd_rotation);
+    tft.fillScreen(purple);
+    tft.fillCircle(cursor_pos_x, cursor_pos_y, radius, orange);
+
+    // Wait for nunchuk to connect
     while (!nunchuk.connect()) {
         Serial.println(F("Nunchuk not found. Please check wiring."));
-        delay(1000);
+        delay(nunchuk_polling_delay);
     }
     Serial.println(F("Nunchuk found!"));
 }
 
 int main()
 {
+    // Init Arduino and call setup
     init();
     setup();
 
+
     for(; ;)
     {
+        // Update nunchuk data
         nunchuk.update();
 
-        if (nunchuk.joyX() == left) 
-        {
-            tft.fillCircle(x, y, radius, paars);
-            x = x - stapgrootte;
-            tft.fillCircle(x, y, radius, oranje);
-        }
+        // Update cursor position based on nunchuk input
+        update_cursor_position();
 
-        if (nunchuk.joyX() == right) 
-        {
-            tft.fillCircle(x, y, radius, paars);
-            x = x + stapgrootte;
-            tft.fillCircle(x, y, radius, oranje);
-        }
-
-        if (nunchuk.joyY() == down) 
-        {
-            tft.fillCircle(x, y, radius, paars);
-            y = y + stapgrootte;
-            tft.fillCircle(x, y, radius, oranje);
-        }
-
-        if (nunchuk.joyY() == up) 
-        {
-            tft.fillCircle(x, y, radius, paars);
-            y = y - stapgrootte;
-            tft.fillCircle(x, y, radius, oranje);
-        }
-        
-        if (x > 320)
-        {
-            x = 315;
-        }
-
-        if (x < 0)
-        {
-            x = 5;
-        }
-
-        if (y < 0)
-        {
-            y = 5;
-        }
-
-        if (y > 240)
-        {
-            y = 235;
-        }
-
-        delay(100);
+        delay(cursor_update_delay);
     }
 
     return 0;
+}
+
+// Handle nunchuk input and update cursor position
+void update_cursor_position()
+{
+    int16_t old_cursor_pos_x = cursor_pos_x;
+    int16_t old_cursor_pos_y = cursor_pos_y;
+
+    // Handle X-axis
+    switch (nunchuk.joyX())
+    {
+        case nunchuk_left:
+            cursor_pos_x = cursor_pos_x - cursor_step_size;
+            break;
+        case nunchuk_right:
+            cursor_pos_x = cursor_pos_x + cursor_step_size;
+            break;
+        default:
+            break;
+    }
+
+    // Handle Y-axis
+    switch (nunchuk.joyY())
+    {
+        case nunchuk_down:
+            cursor_pos_y = cursor_pos_y + cursor_step_size;
+            break;
+        case nunchuk_up:
+            cursor_pos_y = cursor_pos_y - cursor_step_size;
+            break;
+        default:
+            break;
+    }
+
+    // Only update display if postion has changed
+    if ((cursor_pos_x != old_cursor_pos_x) || (cursor_pos_y != old_cursor_pos_y))
+    {
+        // Check if cursor is out of bounds and correct
+        check_cursor_bounds();
+
+        // Draw cursor on display
+        tft.fillCircle(old_cursor_pos_x, old_cursor_pos_y, cursor_radius, purple);
+        tft.fillCircle(cursor_pos_x, cursor_pos_y, cursor_radius, orange);
+    }
+   
+}
+
+// Check if cursor is out of bounds and correct
+void check_cursor_bounds()
+{
+
+    if (cursor_pos_x > lcd_x_max)
+    {
+        cursor_pos_x = lcd_x_max - lcd_edge_buffer;
+    }
+
+    if (cursor_pos_x < lcd_x_min)
+    {
+        cursor_pos_x = lcd_x_min + lcd_edge_buffer;
+    }
+
+    if (cursor_pos_y < lcd_y_min)
+    {
+        cursor_pos_y = lcd_y_min + lcd_edge_buffer;
+    }
+
+    if (cursor_pos_y > lcd_y_max)
+    {
+        cursor_pos_y = lcd_y_max - lcd_edge_buffer;
+    }
 }
