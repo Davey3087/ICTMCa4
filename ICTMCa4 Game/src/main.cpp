@@ -2,6 +2,7 @@
 #include <NintendoExtensionCtrl.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
+#include "brightness.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -47,6 +48,9 @@ void setup()
     // Init nunchuk
     nunchuk.begin();
 
+    // Init brightness
+    brightness_init();
+
     // Init display
     tft.begin();
     tft.setRotation(lcd_rotation);
@@ -75,6 +79,9 @@ int main()
 
         // Update cursor position based on nunchuk input
         update_cursor_position();
+
+        // LCD brightness control
+        read_brightness_from_potentiometer();
 
         delay(cursor_update_delay);
     }
