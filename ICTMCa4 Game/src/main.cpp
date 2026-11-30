@@ -2,10 +2,17 @@
 
 void setup() 
 {
-    // Nothing
+    // nothing
 }
 
-void loop()
+int main()
 {
-    // Nothing
+    // Init Arduino and call setup
+    init();
+    setup();
+
+    for(; ;)
+    {
+        // Nothing
+    }
 } 
