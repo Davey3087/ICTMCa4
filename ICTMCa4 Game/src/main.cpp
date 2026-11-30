@@ -1,8 +1,19 @@
 #include <Arduino.h>
+#include <NintendoExtensionCtrl.h>
+
+// Init nunchuk
+Nunchuk nunchuk;
 
 void setup() 
 {
-    // nothing
+    // Init nunchuk
+    nunchuk.begin();
+
+    // Wait for nunchuk to connect
+    while (!nunchuk.connect()) 
+    {
+        delay(100);
+    }
 }
 
 int main()
@@ -13,6 +24,14 @@ int main()
 
     for(; ;)
     {
-        // Nothing
+        // Update nunchuk data
+        nunchuk.update();
+
+        // Read nunchuk data
+        nunchuk.joyX();
+        nunchuk.joyY();
+        nunchuk.buttonZ();
+        nunchuk.buttonC();
+
     }
-} 
+}
