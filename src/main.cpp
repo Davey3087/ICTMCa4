@@ -3,6 +3,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
 #include "brightness.h"
+#include "timer.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -39,6 +40,9 @@ Adafruit_ILI9341 tft(lcd_pin_cs, lcd_pin_dc);
 int16_t cursor_pos_x = cursor_startx;
 int16_t cursor_pos_y = cursor_starty;
 
+// For timer
+uint32_t last_cursor_update_time = 0;
+
 void update_cursor_position();
 void check_cursor_bounds();
 
@@ -50,9 +54,6 @@ void setup()
 
     // Init nunchuk
     nunchuk.begin();
-
-    // Init brightness
-    brightness_init();
 
     // Init display
     tft.begin();
@@ -66,6 +67,12 @@ void setup()
         delay(nunchuk_polling_delay);
     }
     Serial.println(F("Nunchuk found!"));
+
+    // Init timer
+    timer_init();
+
+    // Init brightness
+    brightness_init();
 }
 
 int main()
@@ -77,20 +84,20 @@ int main()
 
     for(; ;)
     {
-        // Update nunchuk data
-        nunchuk.update();
+        if ((timer_get_millis() - last_cursor_update_time) >= cursor_update_delay)
+        {
+            last_cursor_update_time = timer_get_millis();
 
-        // Update cursor position based on nunchuk input
-        update_cursor_position();
+            // Update nunchuk data
+            nunchuk.update();
 
-        // LCD brightness control
-        read_brightness_from_potentiometer();
+            // Update cursor position based on nunchuk input
+            update_cursor_position();
 
-        Serial.println(OCR2B);
-
-        delay(cursor_update_delay);
+            // LCD brightness control
+            read_brightness_from_potentiometer();
+        }
     }
-
     return 0;
 }
 

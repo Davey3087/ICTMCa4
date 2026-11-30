@@ -16,6 +16,9 @@ void brightness_init(void)
     // Disable Timer0 interrupts
     TIMSK0 = 0;
 
+    TCCR0A |= (1 << COM0B1) | (1 << WGM01) | (1 << WGM00);
+    TCCR0B = (1 << CS00);
+
     // Set initial brightness
     OCR0B = max_brightness;
 
