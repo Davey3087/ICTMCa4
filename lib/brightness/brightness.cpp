@@ -24,15 +24,6 @@ void brightness_init(void)
 
 void brightness_set(uint8_t brightness)
 {
-    if (brightness < min_brightness)
-    {
-        brightness = min_brightness;
-    }
-    else if (brightness > max_brightness)
-    {
-        brightness = max_brightness;
-    }
-
     OCR0B = brightness;
 }
 
@@ -48,5 +39,10 @@ static uint8_t read_potentiometer(void)
 
 void read_brightness_from_potentiometer(void)
 {
-    brightness_set(read_potentiometer());
+    uint8_t pot_value = read_potentiometer();
+
+    // Map potentiometer value to brightness range
+    uint8_t brightness = (pot_value * (max_brightness - min_brightness)) / 255 + min_brightness;
+    
+    brightness_set(brightness);
 }
