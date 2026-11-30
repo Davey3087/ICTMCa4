@@ -7,13 +7,15 @@
 void brightness_init(void)
 {
     // Set PWM pin as output
-    DDRB |= (1 << DDD3);
+    DDRD |= (1 << DDD5);
 
-    TCCR2A = (1 << COM2B1) | (1 << WGM20) | (1 << WGM21); // Fast PWM, non-inverting
-    TCCR2B = (1 << CS22); // Prescaler 64
+    TCCR0A |= (1 << COM0B1) | (1 << WGM01) | (1 << WGM00);
+    TCCR0B = (1 << CS00);
+
+    TIMSK0 = 0;
 
     // Set initial brightness
-    OCR2B = max_brightness;
+    OCR0B = max_brightness;
 
     ADMUX = (1 << REFS0) | (1 << ADLAR);
 
@@ -31,7 +33,7 @@ void brightness_set(uint8_t brightness)
         brightness = max_brightness;
     }
 
-    OCR2B = brightness;
+    OCR0B = brightness;
 }
 
 static uint8_t read_potentiometer(void)
