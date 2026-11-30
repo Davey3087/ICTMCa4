@@ -2,6 +2,7 @@
 #include <NintendoExtensionCtrl.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
+#include "brightness.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -21,11 +22,11 @@
 
 #define nunchuk_polling_delay 1000U
 
-#define lcd_y_max 240U
-#define lcd_x_max 320U
-#define lcd_y_min 0U
-#define lcd_x_min 0U
-#define lcd_edge_buffer 5U
+#define lcd_y_max 240
+#define lcd_x_max 320
+#define lcd_y_min 0
+#define lcd_x_min 0
+#define lcd_edge_buffer 5
 #define lcd_rotation 1U
 #define lcd_pin_cs 10U
 #define lcd_pin_dc 9U
@@ -38,6 +39,9 @@ Adafruit_ILI9341 tft(lcd_pin_cs, lcd_pin_dc);
 int16_t cursor_pos_x = cursor_startx;
 int16_t cursor_pos_y = cursor_starty;
 
+void update_cursor_position();
+void check_cursor_bounds();
+
 // Init serial, display and nunchuk
 void setup()
 {
@@ -47,11 +51,14 @@ void setup()
     // Init nunchuk
     nunchuk.begin();
 
+    // Init brightness
+    brightness_init();
+
     // Init display
     tft.begin();
     tft.setRotation(lcd_rotation);
     tft.fillScreen(purple);
-    tft.fillCircle(cursor_pos_x, cursor_pos_y, radius, orange);
+    tft.fillCircle(cursor_pos_x, cursor_pos_y, cursor_radius, orange);
 
     // Wait for nunchuk to connect
     while (!nunchuk.connect()) {
@@ -75,6 +82,11 @@ int main()
 
         // Update cursor position based on nunchuk input
         update_cursor_position();
+
+        // LCD brightness control
+        read_brightness_from_potentiometer();
+
+        Serial.println(OCR2B);
 
         delay(cursor_update_delay);
     }
