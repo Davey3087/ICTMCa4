@@ -2,21 +2,30 @@
 #include <avr/interrupt.h>
 #include "timer.h"
 
+// ~1,002ms at 76 compare matches (38kHz carrier)
+#define IR_TICKS_PER_MS 76U
+
 static volatile uint32_t millis_counter_u32 = 0;
+static volatile uint8_t ir_ticks_counter_u8 = 0;
 
 ISR(TIMER2_COMPA_vect)
 {
-    millis_counter_u32++;
+    ir_ticks_counter_u8++;
+    if (ir_ticks_counter_u8 >= IR_TICKS_PER_MS)
+    {
+        ir_ticks_counter_u8 = 0;
+        millis_counter_u32++;
+    }
 }
 
 void timer_init(void)
 {
-    // Set Timer2 to CTC mode with prescaler 64
+    // Set Timer2 to CTC mode with no prescaling
     TCCR2A = (1 << WGM21);
-    TCCR2B = (1 << CS22);
+    TCCR2B = (1 << CS20);
 
     // Set compare value for 1ms interrupt
-    OCR2A = 249;
+    OCR2A = 210;
 
     // Reset Timer2 counter
     TCNT2 = 0; 
@@ -36,4 +45,15 @@ uint32_t timer_get_millis(void)
     current_millis = millis_counter_u32;
     SREG = sreg;
     return current_millis;
+}
+
+void ir_enable_carrier(void)
+{
+    TCCR2A |= (1 << COM2A0);
+}
+
+void ir_disable_carrier(void)
+{
+    TCCR2A &= ~(1 << COM2A0);
+    PORTB &= ~(1 << PORTB3);
 }
