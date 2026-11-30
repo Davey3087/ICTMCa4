@@ -1,37 +1,31 @@
-#include <Arduino.h>
-#include <NintendoExtensionCtrl.h>
+#include <ArduinoNunchuk.h>
 
 // Init nunchuk
-Nunchuk nunchuk;
+ArduinoNunchuk nunchuk;
 
 void setup() 
 {
-    // Init nunchuk
-    nunchuk.begin();
-
-    // Wait for nunchuk to connect
-    while (!nunchuk.connect()) 
-    {
-        delay(100);
-    }
+    nunchuk.init();
 }
 
 int main()
 {
     // Init Arduino and call setup
-    init();
     setup();
 
     for(; ;)
     {
-        // Update nunchuk data
         nunchuk.update();
 
-        // Read nunchuk data
-        nunchuk.joyX();
-        nunchuk.joyY();
-        nunchuk.buttonZ();
-        nunchuk.buttonC();
+        nunchuk.analogX;
+        nunchuk.analogY;
+        nunchuk.accelX;
+        nunchuk.accelY;
+        nunchuk.accelZ;
+        nunchuk.zButton;
+        nunchuk.cButton;
+
+        delay(20);
 
     }
 }
