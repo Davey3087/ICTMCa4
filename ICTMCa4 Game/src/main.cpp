@@ -1,11 +1,12 @@
-#include <ArduinoNunchuk.h>
+#include <Wire.h>
+#include <Accessory.h>
 
 // Init nunchuk
-ArduinoNunchuk nunchuk;
+Accessory nunchuk;
 
 void setup() 
 {
-    nunchuk.init();
+    nunchuk.begin();
 }
 
 int main()
@@ -15,15 +16,15 @@ int main()
 
     for(; ;)
     {
-        nunchuk.update();
+        nunchuk.readData();
 
-        nunchuk.analogX;
-        nunchuk.analogY;
-        nunchuk.accelX;
-        nunchuk.accelY;
-        nunchuk.accelZ;
-        nunchuk.zButton;
-        nunchuk.cButton;
+        nunchuk.getJoyX();
+        nunchuk.getJoyY();
+        nunchuk.getAccelX();
+        nunchuk.getAccelY();
+        nunchuk.getAccelZ();
+        nunchuk.getButtonZ();
+        nunchuk.getButtonC();
 
         delay(20);
 
