@@ -1,3 +1,4 @@
+#include <Arduino.h>
 #include <JakePosition.h>
 #include <nunchuk.h>
 
@@ -24,4 +25,10 @@ int8_t update_jake_position()
     }
 
     return jake_position;
+}
+
+void display_jake_position()
+{
+    Serial.print(F("Jake's position: "));
+    Serial.println(jake_position);
 }
