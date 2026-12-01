@@ -6,7 +6,8 @@
 void gameover_show(void);
 
 // Temporary function to check for serial input to trigger game over
-// Will be removed once collion detection is implemented
+// Will be removed once collision detection is implemented
+// Type "gameover" in the serial monitor to trigger game over
 bool gameover_check_serial_input(void);
 
 #endif
