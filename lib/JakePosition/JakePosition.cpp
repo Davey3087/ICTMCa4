@@ -1,8 +1,27 @@
 #include <JakePosition.h>
+#include <nunchuk.h>
 
 #define jake_start_position 2U
 #define jake_max_position 4U
 #define jake_min_position 0U
+#define left -1
+#define right 1U
 
 // Initialize Jake's position to the starting position
 int8_t jake_position = jake_start_position;
+
+int8_t update_jake_position()
+{
+    int8_t direction = nunchuk_get_x_delta();
+
+    if (direction == left && jake_position > jake_min_position)
+    {
+        jake_position--;
+    }
+    else if (direction == right && jake_position < jake_max_position)
+    {
+        jake_position++;
+    }
+
+    return jake_position;
+}
