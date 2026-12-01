@@ -1,0 +1,11 @@
+#ifndef NUNCHUK_H
+#define NUNCHUK_H
+
+#include <stdint.h>
+
+void nunchuk_init(void);
+void nunchuk_update(void);
+int8_t nunchuk_get_x_delta(void);
+int8_t nunchuk_get_y_delta(void);
+
+#endif
