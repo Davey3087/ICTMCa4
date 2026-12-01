@@ -1,0 +1,8 @@
+#ifndef JAKE_POSITION_H
+#define JAKE_POSITION_H
+
+#include <stdint.h>
+
+extern int8_t jake_position;
+
+#endif
