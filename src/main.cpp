@@ -4,6 +4,7 @@
 #include <Adafruit_ILI9341.h>
 #include "brightness.h"
 #include "timer.h"
+#include "LED.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -49,6 +50,13 @@ void check_cursor_bounds();
 // Init serial, display and nunchuk
 void setup()
 {
+    
+    //Testcode for checking functioning LED
+    turnLEDon();
+    //End of testcode
+
+
+
     // Init serial
     Serial.begin(baudrate);
 
