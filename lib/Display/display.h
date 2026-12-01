@@ -11,5 +11,8 @@
 void display_init(void);
 void display_draw_circle(int16_t x, int16_t y, int16_t radius);
 void display_erase_circle(int16_t x, int16_t y, int16_t radius);
+void clear_display(void);
+void display_draw_rect(int16_t x, int16_t y, int16_t w, int16_t h);
+void display_draw_text_centered(uint8_t size, const char *text);
 
 #endif

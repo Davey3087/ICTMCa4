@@ -5,6 +5,7 @@
 #include "cursor.h"
 #include "brightness.h"
 #include "timer.h"
+#include "gameover.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -34,6 +35,12 @@ void game_init()
 
 void game_update()
 {
+    if (gameover_check_serial_input())
+    {
+        gameover_show();
+        return;
+    }
+
     uint32_t current_time = timer_get_millis();
 
     if ((current_time - last_game_update_time) < game_update_delay)
