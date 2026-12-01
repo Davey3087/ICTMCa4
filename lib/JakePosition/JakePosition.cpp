@@ -13,22 +13,31 @@ int8_t jake_position = jake_start_position;
 
 int8_t update_jake_position()
 {
+    // store the previous direction to prevent Jake from moving multiple times in the same input
+    static int8_t previous_direction = 0; 
+
     int8_t direction = nunchuk_get_x_delta();
 
-    if (direction == left && jake_position > jake_min_position)
+    if (direction != 0 && previous_direction == 0)
     {
-        jake_position--;
-    }
-    else if (direction == right && jake_position < jake_max_position)
-    {
+        if (direction == left && jake_position > jake_min_position)
+        {
+            jake_position--;
+        }
+        
+        else if (direction == right && jake_position < jake_max_position)
+        {
         jake_position++;
+        }
     }
+
+    previous_direction = direction;
 
     return jake_position;
 }
 
 void display_jake_position()
 {
-    Serial.print(F("Jake's position: "));
+    Serial.print(F("Jake is on track: "));
     Serial.println(jake_position);
 }
