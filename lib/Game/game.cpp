@@ -5,6 +5,7 @@
 #include "cursor.h"
 #include "brightness.h"
 #include "timer.h"
+#include "JakePosition.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -30,6 +31,9 @@ void game_init()
 
     // Init brightness control
     brightness_init();
+
+    // Init Jake's position
+    display_jake_position();
 }
 
 void game_update()
@@ -44,6 +48,10 @@ void game_update()
 
     // Update nunchuk
     nunchuk_update();
+
+    // Update Jake's position
+    update_jake_position();
+    display_jake_position();
 
     // Update cursor position
     cursor_update();

@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include <JakePosition.h>
-#include <nunchuk.h>
+#include "JakePosition.h"
+#include "nunchuk.h"
 
 #define jake_start_position 2U
 #define jake_max_position 4U
