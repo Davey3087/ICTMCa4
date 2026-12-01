@@ -38,19 +38,15 @@ void display_draw_rect(int16_t x, int16_t y, int16_t w, int16_t h)
     tft.drawRect(x, y, w, h, foreground_color);
 }
 
-void display_draw_text_centered(uint8_t size, const char *text)
+void display_fill_rect(int16_t x, int16_t y, int16_t w, int16_t h)
 {
-    int16_t x1, y1;
-    uint16_t w, h;
+    tft.fillRect(x, y, w, h, foreground_color);
+}
 
-    tft.setTextSize(size);
-    tft.setTextColor(foreground_color, background_color);
-    tft.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
-
-    int16_t x = (lcd_x_max - w) / 2;
-    int16_t y = (lcd_y_max - h) / 2;
-
+void display_draw_text(int16_t x, int16_t y, uint8_t size, const char *text)
+{
     tft.setCursor(x, y);
-
+    tft.setTextColor(foreground_color);
+    tft.setTextSize(size);
     tft.print(text);
 }
