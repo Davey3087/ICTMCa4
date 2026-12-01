@@ -6,11 +6,14 @@
 #include "brightness.h"
 #include "timer.h"
 #include "JakePosition.h"
+#include "gameover.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
 
 static uint32_t last_game_update_time = 0;
+
+static bool is_game_over = false;
 
 void game_init()
 {
@@ -38,23 +41,34 @@ void game_init()
 
 void game_update()
 {
+    if (!is_game_over && gameover_check_serial_input())
+    {
+        gameover_show();
+        is_game_over = true;
+    }
+
     uint32_t current_time = timer_get_millis();
 
     if ((current_time - last_game_update_time) < game_update_delay)
     {
         return;
     }
+
     last_game_update_time = current_time;
 
-    // Update nunchuk
-    nunchuk_update();
+    // Only update if game is not in game over state
+    if (!is_game_over)
+    {
+        // Update nunchuk
+        nunchuk_update();
 
-    // Update Jake's position
-    update_jake_position();
-    display_jake_position();
+        // Update Jake's position
+        update_jake_position();
+        display_jake_position();
 
-    // Update cursor position
-    cursor_update();
+        // Update cursor position
+        cursor_update();
+    }
 
     // Update brightness
     read_brightness_from_potentiometer();
