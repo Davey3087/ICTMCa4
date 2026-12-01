@@ -12,6 +12,8 @@
 
 static uint32_t last_game_update_time = 0;
 
+static bool is_game_over = false;
+
 void game_init()
 {
     // Init serial
@@ -35,10 +37,10 @@ void game_init()
 
 void game_update()
 {
-    if (gameover_check_serial_input())
+    if (!is_game_over && gameover_check_serial_input())
     {
         gameover_show();
-        return;
+        is_game_over = true;
     }
 
     uint32_t current_time = timer_get_millis();
@@ -47,13 +49,18 @@ void game_update()
     {
         return;
     }
+
     last_game_update_time = current_time;
 
-    // Update nunchuk
-    nunchuk_update();
+    // Only update if game is not in game over state
+    if (!is_game_over)
+    {
+        // Update nunchuk
+        nunchuk_update();
 
-    // Update cursor position
-    cursor_update();
+        // Update cursor position
+        cursor_update();
+    }
 
     // Update brightness
     read_brightness_from_potentiometer();
