@@ -24,7 +24,7 @@ void game_init()
     display_init();
 
     // Init cursor
-    cursor_init();
+    // cursor_init();
 
     // Init nunchuk
     nunchuk_init();
@@ -67,7 +67,7 @@ void game_update()
         display_jake_position();
 
         // Update cursor position
-        cursor_update();
+        // cursor_update();
     }
 
     // Update brightness

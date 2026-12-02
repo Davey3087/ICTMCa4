@@ -6,8 +6,8 @@
 #define lcd_pin_dc 9U
 #define lcd_rotation 1U
 
-#define background_color ILI9341_BLACK
-#define foreground_color ILI9341_WHITE
+#define background_color ILI9341_WHITE
+#define foreground_color ILI9341_BLACK
 
 static Adafruit_ILI9341 tft(lcd_pin_cs, lcd_pin_dc);
 
