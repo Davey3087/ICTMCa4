@@ -28,7 +28,7 @@ void timer_init(void)
     OCR2A = 210;
 
     // Reset Timer2 counter
-    TCNT2 = 0; 
+    TCNT2 = 0;
 
     // Enable Timer2 compare interrupt
     TIMSK2 = (1 << OCIE2A);

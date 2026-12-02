@@ -5,6 +5,7 @@
 #include "brightness.h"
 #include "timer.h"
 #include "LED.h"
+#include "receiver.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -50,9 +51,10 @@ void check_cursor_bounds();
 // Init serial, display and nunchuk
 void setup()
 {
-    
+
     //Testcode for checking functioning LED
     turnLEDon();
+    ir_receiver_init();
     //End of testcode
 
 
