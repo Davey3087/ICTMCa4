@@ -63,10 +63,11 @@
 
 void draw_jake_ui()
 {
-
+    
     uint16_t lane_devider_x_position = lane_devider_start_x_position;
     uint16_t lane_line_x_position = lane_line_start_x_position;
 
+    // Draw lane deviders
     for (uint8_t i = 0; i < lane_devider_count; i++)
     {
         display_draw_rect(lane_devider_x_position, lane_devider_y_position, lane_devider_width, lane_devider_height);
@@ -74,28 +75,35 @@ void draw_jake_ui()
         
     }
 
+    // Draw lane lines
     for (uint8_t i = 0; i < lane_line_count; i++)
     {
         display_draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
         lane_line_x_position += lane_line_x_step_amount;
     }
 
-    display_draw_rect(score_box_x_position, score_box_y_position, score_box_width, score_box_height);
     display_draw_rect(selected_power_up_box_x_position, selected_power_up_box_y_position, selected_power_up_box_width, selected_power_up_box_height);
 
+    // Draw score box 
+    display_draw_rect(score_box_x_position, score_box_y_position, score_box_width, score_box_height);
+
+    // Draw highscore and current high score value
     char line[score_value_lenght];
     display_draw_text(high_score_label_x_position, high_score_label_y_position, score_label_text_size, "HIGHSCORE:");
     snprintf(line, sizeof(line), "%u", score_get_highscore());
     display_draw_text(high_score_value_x_position, high_score_value_y_position, score_value_text_size, line);
     
+    // Draw current score text and value
     display_draw_text(current_score_label_x_position, current_score_label_y_position, score_label_text_size, "SCORE:");
     snprintf(line, sizeof(line), "%u", score_get());
     display_draw_text(current_score_value_x_position, current_score_value_y_position, score_value_text_size, line);
 
+    // Draw Tempus power-up icon, text, and amount
     display_draw_circle(tempus_circle_x_position, tempus_circle_y_position, tempus_circle_radius);
     display_draw_text(tempus_text_x_position, tempus_text_y_position, tempus_text_size, "TEMPUS");
     display_draw_text(tempus_amount_text_x_position, tempus_amount_text_y_position, tempus_amount_text_size, "3x");
 
+    // Draw Might power-up icon, text, and amount
     display_draw_triangle(star_up_x0_position, star_up_y0_position, star_up_x1_position, star_up_y1_position, star_up_x2_position, star_up_y2_position);
     display_draw_triangle(star_down_x0_position, star_down_y0_position, star_down_x1_position, star_down_y1_position, star_down_x2_position, star_down_y2_position);
     display_draw_text(invincibility_label_x_position, invincibility_label_y_position, invincibility_text_size, "MIGHT");
