@@ -35,7 +35,7 @@ static int16_t get_text_width(const char *text, uint8_t size)
 static void draw_centered_text(int16_t y, const char *text, uint8_t size)
 {
     int16_t x = (lcd_x_max - get_text_width(text, size)) / 2;
-    display_draw_text(x, y, text, size);
+    display_draw_text(x, y, size, text);
 }
 
 static void draw_button(int16_t x, int16_t y, int16_t width, int16_t height, const char *text)
@@ -47,7 +47,7 @@ static void draw_button(int16_t x, int16_t y, int16_t width, int16_t height, con
     // Draw text in the center of the button
     int16_t text_x = x + (width - get_text_width(text, button_text_size)) / 2;
     int16_t text_y = y + (height - font_char_height * button_text_size) / 2;
-    display_draw_text(text_x, text_y, text, button_text_size);
+    display_draw_text(text_x, text_y, button_text_size, text);
 }
 
 void startscreen_init(void)
