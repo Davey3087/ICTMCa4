@@ -1,12 +1,14 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include "timer.h"
+#include "LED.h"
 
 // ~1,002ms at 76 compare matches (38kHz carrier)
 #define IR_TICKS_PER_MS 76U
 
 static volatile uint32_t millis_counter_u32 = 0;
 static volatile uint8_t ir_ticks_counter_u8 = 0;
+static volatile uint16_t tickCounterProtocol = 0;
 
 ISR(TIMER2_COMPA_vect)
 {
@@ -16,6 +18,8 @@ ISR(TIMER2_COMPA_vect)
         ir_ticks_counter_u8 = 0;
         millis_counter_u32++;
     }
+
+    tickCounterProtocol++;
 }
 
 void timer_init(void)
@@ -56,4 +60,8 @@ void ir_disable_carrier(void)
 {
     TCCR2A &= ~(1 << COM2A0);
     PORTB &= ~(1 << PORTB3);
+}
+
+uint16_t getTickCounterProtocol(){
+    return tickCounterProtocol;
 }

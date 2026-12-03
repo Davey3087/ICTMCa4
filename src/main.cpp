@@ -53,14 +53,13 @@ void setup()
 {
 
     //Testcode for checking functioning LED
-    turnLEDon();
-    ir_receiver_init();
+    LEDinit();
     //End of testcode
 
 
 
     // Init serial
-    Serial.begin(baudrate);
+    //Serial.begin(baudrate);
 
     // Init nunchuk
     nunchuk.begin();
@@ -107,6 +106,8 @@ int main()
             // LCD brightness control
             read_brightness_from_potentiometer();
         }
+            startBurst();
+
     }
     return 0;
 }
