@@ -5,6 +5,7 @@
 #include "cursor.h"
 #include "brightness.h"
 #include "timer.h"
+#include "startscreen.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -18,6 +19,9 @@ void game_init()
 
     // Init display
     display_init();
+
+    // Draw start screen
+    startscreen_init();
 
     // Init cursor
     cursor_init();

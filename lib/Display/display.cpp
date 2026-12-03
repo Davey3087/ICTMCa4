@@ -27,3 +27,16 @@ void display_erase_circle(int16_t x, int16_t y, int16_t radius)
 {
     tft.drawCircle(x, y, radius, background_color);
 }
+
+void display_draw_text(int16_t x, int16_t y, const char *text, uint8_t size)
+{
+    tft.setCursor(x, y);
+    tft.setTextColor(foreground_color, background_color);
+    tft.setTextSize(size);
+    tft.print(text);
+}
+
+void display_draw_rect(int16_t x, int16_t y, int16_t width, int16_t height)
+{
+    tft.drawRect(x, y, width, height, foreground_color);
+}
