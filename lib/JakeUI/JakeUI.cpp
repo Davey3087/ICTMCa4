@@ -13,6 +13,14 @@
 #define lane_line_length 24U
 #define lane_line_x_step_amount 44U
 #define lane_line_count 5U
+#define score_box_x_position 235U
+#define score_box_y_position 5U
+#define score_box_width 80U
+#define score_box_height 60U
+#define selected_power_up_box_x_position 235U
+#define selected_power_up_box_y_position 70U
+#define selected_power_up_box_width 80U
+#define selected_power_up_box_height 60U
 
 void draw_jake_ui()
 {
@@ -32,5 +40,8 @@ void draw_jake_ui()
         draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
         lane_line_x_position += lane_line_x_step_amount;
     }
-    
+
+    display_draw_rect(score_box_x_position, score_box_y_position, score_box_width, score_box_height);
+    display_draw_rect(selected_power_up_box_x_position, selected_power_up_box_y_position, selected_power_up_box_width, selected_power_up_box_height);
+
 }
