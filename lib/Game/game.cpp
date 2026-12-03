@@ -8,6 +8,7 @@
 #include "JakePosition.h"
 #include "gameover.h"
 #include "JakeUI.h"
+#include "train.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -23,6 +24,9 @@ void game_init()
 
     // Init display
     display_init();
+
+    // Init train
+    train_init();
 
     // Init cursor
     // cursor_init();
@@ -45,11 +49,17 @@ void game_init()
 
 void game_update()
 {
-    if (!is_game_over && gameover_check_serial_input())
-    {
-        gameover_show();
-        is_game_over = true;
-    }
+    // if (!is_game_over && gameover_check_serial_input())
+    // {
+    //     gameover_show();
+    //     is_game_over = true;
+    // }
+
+    // Check for train spawn commands
+    train_check_serial_input();
+
+    // Update brightness
+    read_brightness_from_potentiometer();
 
     uint32_t current_time = timer_get_millis();
 
@@ -66,6 +76,9 @@ void game_update()
         // Update nunchuk
         nunchuk_update();
 
+        // Update trains
+        train_update();
+
         // Update Jake's position
         update_jake_position();
         display_jake_position();
@@ -73,7 +86,4 @@ void game_update()
         // Update cursor position
         // cursor_update();
     }
-
-    // Update brightness
-    read_brightness_from_potentiometer();
 }
