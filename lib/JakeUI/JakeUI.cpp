@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "JakeUI.h"
 #include "display.h"
 #include "score.h"
@@ -21,6 +22,17 @@
 #define selected_power_up_box_y_position 70U
 #define selected_power_up_box_width 80U
 #define selected_power_up_box_height 60U
+#define high_score_label_x_position 240U
+#define high_score_label_y_position 9U
+#define high_score_value_x_position 240U
+#define high_score_value_y_position 18U
+#define current_score_label_x_position 240U
+#define current_score_label_y_position 37U
+#define current_score_value_x_position 240U
+#define current_score_value_y_position 46U
+#define score_label_text_size 1U
+#define score_value_text_size 1U
+#define score_value_lenght 8U
 
 void draw_jake_ui()
 {
@@ -43,5 +55,14 @@ void draw_jake_ui()
 
     display_draw_rect(score_box_x_position, score_box_y_position, score_box_width, score_box_height);
     display_draw_rect(selected_power_up_box_x_position, selected_power_up_box_y_position, selected_power_up_box_width, selected_power_up_box_height);
+
+    char line[score_value_lenght];
+    display_draw_text(high_score_label_x_position, high_score_label_y_position, score_label_text_size, "HIGHSCORE:");
+    snprintf(line, sizeof(line), "%u", score_get_highscore());
+    display_draw_text(high_score_value_x_position, high_score_value_y_position, score_value_text_size, line);
+    
+    display_draw_text(current_score_label_x_position, current_score_label_y_position, score_label_text_size, "SCORE:");
+    snprintf(line, sizeof(line), "%u", score_get());
+    display_draw_text(current_score_value_x_position, current_score_value_y_position, score_value_text_size, line);
 
 }
