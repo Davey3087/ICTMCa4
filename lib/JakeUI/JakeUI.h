@@ -3,4 +3,6 @@
 
 #include <stdint.h>
 
+void draw_jake_ui(void);
+
 #endif
