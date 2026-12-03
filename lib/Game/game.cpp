@@ -69,6 +69,7 @@ void game_update()
         // Update Jake's position
         update_jake_position();
         display_jake_position();
+        draw_jake_position();
 
         // Update cursor position
         // cursor_update();

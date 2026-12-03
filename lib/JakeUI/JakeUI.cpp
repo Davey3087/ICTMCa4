@@ -2,6 +2,7 @@
 #include "JakeUI.h"
 #include "display.h"
 #include "score.h"
+#include "JakePosition.h"
 
 #define lane_devider_start_x_position 0U
 #define lane_devider_y_position 0U
@@ -60,6 +61,14 @@
 #define invincibility_count_y_position 166U
 #define invincibility_text_size 1U
 #define invincibility_count_text_size 1U
+#define jake_start_x_position 103U
+#define jake_start_y_position 220U
+#define jake_text_size 1U
+#define jake_step_amount 44U
+#define jake_no_previous_position 255U
+#define jake_lane_zero_x_position 15U
+#define jake_text_width 24U
+#define jake_text_height 8U
 
 void draw_jake_ui()
 {
@@ -109,4 +118,9 @@ void draw_jake_ui()
     display_draw_text(invincibility_label_x_position, invincibility_label_y_position, invincibility_text_size, "MIGHT");
     display_draw_text(invincibility_count_x_position, invincibility_count_y_position, invincibility_count_text_size, "1x");
 
+}
+
+void draw_jake_position()
+{
+    display_draw_text(jake_start_x_position, jake_start_y_position, jake_text_size, "JAKE");
 }
