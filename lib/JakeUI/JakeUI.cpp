@@ -33,6 +33,33 @@
 #define score_label_text_size 1U
 #define score_value_text_size 1U
 #define score_value_lenght 8U
+#define tempus_circle_x_position 255U
+#define tempus_circle_y_position 100U
+#define tempus_circle_radius 15U
+#define tempus_text_x_position 275U
+#define tempus_text_y_position 91U
+#define tempus_text_size 1U
+#define tempus_amount_text_x_position 275U
+#define tempus_amount_text_y_position 101U
+#define tempus_amount_text_size 1U
+#define star_up_x0_position 255U
+#define star_up_y0_position 150U
+#define star_up_x1_position 242U
+#define star_up_y1_position 173U
+#define star_up_x2_position 268U
+#define star_up_y2_position 173U
+#define star_down_x0_position 255U
+#define star_down_y0_position 180U
+#define star_down_x1_position 242U
+#define star_down_y1_position 157U
+#define star_down_x2_position 268U
+#define star_down_y2_position 157U
+#define invincibility_label_x_position 275U
+#define invincibility_label_y_position 156U
+#define invincibility_count_x_position 275U
+#define invincibility_count_y_position 166U
+#define invincibility_text_size 1U
+#define invincibility_count_text_size 1U
 
 void draw_jake_ui()
 {
@@ -49,7 +76,7 @@ void draw_jake_ui()
 
     for (uint8_t i = 0; i < lane_line_count; i++)
     {
-        draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
+        display_draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
         lane_line_x_position += lane_line_x_step_amount;
     }
 
@@ -64,5 +91,14 @@ void draw_jake_ui()
     display_draw_text(current_score_label_x_position, current_score_label_y_position, score_label_text_size, "SCORE:");
     snprintf(line, sizeof(line), "%u", score_get());
     display_draw_text(current_score_value_x_position, current_score_value_y_position, score_value_text_size, line);
+
+    display_draw_circle(tempus_circle_x_position, tempus_circle_y_position, tempus_circle_radius);
+    display_draw_text(tempus_text_x_position, tempus_text_y_position, tempus_text_size, "TEMPUS");
+    display_draw_text(tempus_amount_text_x_position, tempus_amount_text_y_position, tempus_amount_text_size, "3x");
+
+    display_draw_triangle(star_up_x0_position, star_up_y0_position, star_up_x1_position, star_up_y1_position, star_up_x2_position, star_up_y2_position);
+    display_draw_triangle(star_down_x0_position, star_down_y0_position, star_down_x1_position, star_down_y1_position, star_down_x2_position, star_down_y2_position);
+    display_draw_text(invincibility_label_x_position, invincibility_label_y_position, invincibility_text_size, "MIGHT");
+    display_draw_text(invincibility_count_x_position, invincibility_count_y_position, invincibility_count_text_size, "1x");
 
 }
