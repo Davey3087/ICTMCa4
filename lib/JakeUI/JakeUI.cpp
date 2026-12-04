@@ -61,11 +61,9 @@
 #define invincibility_count_y_position 166U
 #define invincibility_text_size 1U
 #define invincibility_count_text_size 1U
-#define jake_start_x_position 103U
 #define jake_start_y_position 220U
 #define jake_text_size 1U
 #define jake_step_amount 44U
-#define jake_no_previous_position 255U
 #define jake_lane_zero_x_position 15U
 #define jake_text_width 24U
 #define jake_text_height 8U
@@ -122,5 +120,26 @@ void draw_jake_ui()
 
 void draw_jake_position()
 {
-    display_draw_text(jake_start_x_position, jake_start_y_position, jake_text_size, "JAKE");
+    static int8_t previous_position = -1;
+    int8_t current_position = jake_position;
+
+    if (current_position < 0 || current_position > 4)
+    {
+        return;
+    }
+
+    if (current_position == previous_position)
+    {
+        return;
+    }
+
+    if (previous_position >= 0)
+    {
+        int16_t previous_x = jake_lane_zero_x_position + previous_position * jake_step_amount;
+        display_erase_rect(previous_x, jake_start_y_position, jake_text_width, jake_text_height);
+    }
+
+    int16_t current_x = jake_lane_zero_x_position + current_position * jake_step_amount;
+    display_draw_text(current_x, jake_start_y_position, jake_text_size, "Jake");
+    previous_position = current_position;
 }
