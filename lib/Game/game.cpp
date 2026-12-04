@@ -8,6 +8,7 @@
 #include "JakePosition.h"
 #include "gameover.h"
 #include "JakeUI.h"
+#include "GameUI.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -39,8 +40,12 @@ void game_init()
     // Init Jake's position
     display_jake_position();
 
+    // Draw game UI
+    draw_game_ui();
+
     // Init Jake UI
     draw_jake_ui();
+
 }
 
 void game_update()
