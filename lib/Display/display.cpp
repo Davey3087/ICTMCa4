@@ -61,6 +61,21 @@ void display_draw_fast_h_line(int16_t x, int16_t y, int16_t w)
     tft.drawFastHLine(x, y, w, foreground_color);
 }
 
+void display_erase_fast_h_line(int16_t x, int16_t y, int16_t w)
+{
+    tft.drawFastHLine(x, y, w, background_color);
+}
+
+void display_draw_fast_v_line(int16_t x, int16_t y, int16_t h)
+{
+    tft.drawFastVLine(x, y, h, foreground_color);
+}
+
+void display_erase_fast_v_line(int16_t x, int16_t y, int16_t h)
+{
+    tft.drawFastVLine(x, y, h, background_color);
+}
+
 void display_draw_triangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t x2, int16_t y2)
 {
     tft.drawTriangle(x0, y0, x1, y1, x2, y2, foreground_color);

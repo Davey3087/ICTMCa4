@@ -39,18 +39,87 @@ static const uint16_t train_total_height(train_type_t type)
     return (int16_t)type * train_height + ((int16_t)type - 1) * train_spacing;
 }
 
-static void train_draw(const train_t *train)
+void train_draw(const train_t *train, int16_t old_y)
 {
-    int16_t x = lane_x_positions[train->lane];
-    
+    int16_t left_x = lane_x_positions[train->lane] - train_width / 2;
+    int16_t right_x = left_x + train_width - 1;
+    int16_t new_y = train->y;
+
+    int16_t connecter_left_x = lane_x_positions[train->lane] - train_connector_width / 2;
+    int16_t connecter_right_x = connecter_left_x + train_connector_width - 1;
+
+    // Erase old train positions
     for (uint8_t cabin = 0; cabin < (uint8_t)train->type; cabin++)
     {
-        int16_t y = train->y + cabin * (train_height + train_spacing);
-        display_fill_rect(x - train_width / 2, y, train_width, train_height);
+        int16_t old_cabin_y = old_y + cabin * (train_height + train_spacing);
 
+        // Erase old top & bottom horizontal lines of cabin
+        display_erase_fast_h_line(left_x, old_cabin_y, train_width);
+        display_erase_fast_h_line(left_x, old_cabin_y + train_height - 1, train_width);
+
+        // Erase only top segments of vertical lines of cabin
+        display_erase_fast_v_line(left_x, old_cabin_y + 1, train_step);
+        display_erase_fast_v_line(right_x, old_cabin_y + 1, train_step);
+
+        // Erase old connector segments
         if (cabin < (uint8_t)train->type - 1)
         {
-            display_fill_rect(x - train_connector_width / 2, y + train_height, train_connector_width, train_spacing);
+            int16_t old_connector_y = old_cabin_y + train_height;
+            display_erase_fast_v_line(connecter_left_x, old_connector_y, train_step);
+            display_erase_fast_v_line(connecter_right_x, old_connector_y, train_step);
+        }
+    }
+
+    // Draw new train positions
+    for (uint8_t cabin = 0; cabin < (uint8_t)train->type; cabin++)
+    {
+        int16_t old_cabin_y = old_y + cabin * (train_height + train_spacing);
+        int16_t new_cabin_y = new_y + cabin * (train_height + train_spacing);
+
+        // Draw new bottom segments of vertical lines of cabin
+        display_draw_fast_v_line(left_x, old_cabin_y + train_height - 1, train_step);
+        display_draw_fast_v_line(right_x, old_cabin_y + train_height - 1, train_step);
+
+        // Draw new top & bottom horizontal lines of cabin
+        display_draw_fast_h_line(left_x, new_cabin_y, train_width);
+        display_draw_fast_h_line(left_x, new_cabin_y + train_height - 1, train_width);
+
+        // Draw new connector segments
+        if (cabin < (uint8_t)train->type - 1)
+        {
+            int16_t new_connector_y = new_cabin_y + train_height;
+            display_draw_fast_v_line(connecter_left_x, new_connector_y, train_spacing);
+            display_draw_fast_v_line(connecter_right_x, new_connector_y, train_spacing);
+        }
+    }
+}
+
+void train_remove(const train_t *train, int16_t pos_y)
+{
+    int16_t left_x = lane_x_positions[train->lane] - train_width / 2;
+    int16_t right_x = left_x + train_width - 1;
+
+    for (uint8_t cabin = 0; cabin < (uint8_t)train->type; cabin++)
+    {
+        int16_t cabin_y = pos_y + cabin * (train_height + train_spacing);
+
+        // Erase top & bottom horizontal lines of cabin
+        display_erase_fast_h_line(left_x, cabin_y, train_width);
+        display_erase_fast_h_line(left_x, cabin_y + train_height - 1, train_width);
+
+        // Erase vertical lines of cabin
+        display_erase_fast_v_line(left_x, cabin_y + 1, train_height - 2);
+        display_erase_fast_v_line(right_x, cabin_y + 1, train_height - 2);
+
+        // Erase connectors
+        if (cabin < (uint8_t)train->type - 1)
+        {
+            int16_t connector_left_x = lane_x_positions[train->lane] - train_connector_width / 2;
+            int16_t connector_right_x = connector_left_x + train_connector_width - 1;
+            int16_t connector_y = cabin_y + train_height;
+
+            display_erase_fast_v_line(connector_left_x, connector_y, train_spacing);
+            display_erase_fast_v_line(connector_right_x, connector_y, train_spacing);
         }
     }
 }
@@ -111,22 +180,19 @@ void train_update(void)
             continue;
         }
 
-        int16_t x = lane_x_positions[train->lane];
         int16_t old_y = train->y;
         train->y += train_step;
 
         if (train->y >= lcd_y_max)
         {
-            display_erase_rect(x - train_width / 2, old_y, train_width, train_total_height(train->type));
+            train_remove(train, old_y);
             train->active = false;
             continue;
         }
 
-        display_erase_rect(x - train_width / 2, old_y, train_width, train_total_height(train->type));
-        train_draw(train); 
+        train_draw(train, old_y); 
     }
 }
-
 
 // TEMPORARY. This function will be removed once placing via IR is implemented
 void train_check_nunchuk_input(void)
