@@ -55,3 +55,8 @@ int8_t nunchuk_get_y_delta()
     }
     return 0;
 }
+
+bool nunchuk_is_c_button_pressed()
+{
+    return nunchuk.buttonC();
+}

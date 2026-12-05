@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include "train.h"
 #include "display.h"
+#include "nunchuk.h"
+#include "JakePosition.h"
 
 #define lane_count 5U
 #define train_max_count 10U
@@ -127,32 +129,16 @@ void train_update(void)
 
 
 // TEMPORARY. This function will be removed once placing via IR is implemented
-void train_check_serial_input(void)
+void train_check_nunchuk_input(void)
 {
-    if (Serial.available() < 3)
+    static bool last_c_button_state = false;
+    bool c_button_state = nunchuk_is_c_button_pressed();
+
+    if (c_button_state && !last_c_button_state)
     {
-        return;
+        train_spawn((uint8_t)jake_position, TRAIN_SINGLE);
     }
 
-    int first = Serial.peek();
-    if (first != 't' && first != 'T')
-    {
-        return;
-    }
-
-    Serial.read();
-    uint8_t lane = (uint8_t)(Serial.read() - '0');
-    uint8_t type = (uint8_t)(Serial.read() - '0');
-
-    if (lane < 1 || lane > train_max_count || type < 1 || type > 3)
-    {
-        Serial.println(F("Usage: t<lane 1-5><type 1-3>"));
-        return;
-    }
-
-    if (!train_spawn(lane - 1, (train_type_t)type))
-    {
-        Serial.println(F("Spawn failed (lane busy or list full)"));
-    }
+    last_c_button_state = c_button_state;
 }
 

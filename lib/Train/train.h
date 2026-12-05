@@ -15,8 +15,8 @@ void train_init(void);
 bool train_spawn(uint8_t lane, train_type_t type);
 void train_update(void);
 
-// Check serial input for train spawn commands
+// Check nunchuk input for train spawn commands
 // Will be removed once train spawning through IR is implemented
-void train_check_serial_input(void);
+void train_check_nunchuk_input(void);
 
 #endif

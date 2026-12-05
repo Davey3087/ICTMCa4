@@ -60,9 +60,6 @@ void game_update()
     //     is_game_over = true;
     // }
 
-    // Check for train spawn commands
-    train_check_serial_input();
-
     // Update brightness
     read_brightness_from_potentiometer();
 
@@ -80,6 +77,9 @@ void game_update()
     {
         // Update nunchuk
         nunchuk_update();
+
+        // Check for train spawn command
+        train_check_nunchuk_input();
 
         // Update trains
         train_update();
