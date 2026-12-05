@@ -34,8 +34,8 @@ uint16_t startTicks = 0;
 
 void LEDinit()
 {
-    DDRD |= (1 << DDD1);
-    PORTD &= ~(1 << PORTD1);
+    DDRD |= (1 << DDD6);
+    PORTD &= ~(1 << PORTD6);
 }
 
 void startBurst()
@@ -50,13 +50,13 @@ void startBurst()
     case IDLE:
         startTicks = ticks;
         burstState = BURST;
-        PORTD |= (1 << PORTD1);
+        PORTD |= (1 << PORTD6);
         break;
 
     case BURST:
         if ((uint16_t)(ticks - startTicks) >= pulseTicks)
         {
-            PORTD &= ~(1 << PORTD1);
+            PORTD &= ~(1 << PORTD6);
 
             startTicks = ticks;
             burstState = PAUSE;
@@ -67,7 +67,7 @@ void startBurst()
         if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
         {
             burstState = IDLE;
-            PORTD &= ~(1 << PORTD1);
+            PORTD &= ~(1 << PORTD6);
         }
         break;
     }
@@ -87,13 +87,13 @@ void sendOne()
     case IDLE:
         startTicks = ticks;
         burstState = BURST;
-        PORTD |= (1 << PORTD1);
+        PORTD |= (1 << PORTD6);
         break;
 
     case BURST:
         if ((uint16_t)(ticks - startTicks) >= logicalTicks)
         {
-            PORTD &= ~(1 << PORTD1);
+            PORTD &= ~(1 << PORTD6);
 
             startTicks = ticks;
             burstState = PAUSE;
@@ -123,13 +123,13 @@ void sendZero()
     case IDLE:
         startTicks = ticks;
         burstState = BURST;
-        PORTD |= (1 << PORTD1);
+        PORTD |= (1 << PORTD6);
         break;
 
     case BURST:
         if ((uint16_t)(ticks - startTicks) >= logicalTicks)
         {
-            PORTD &= ~(1 << PORTD1);
+            PORTD &= ~(1 << PORTD6);
 
             startTicks = ticks;
             burstState = PAUSE;

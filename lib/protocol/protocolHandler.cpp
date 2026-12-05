@@ -3,9 +3,9 @@
 
 void sendProtocol(){
     //LEDinit();
-    //startBurst();
+    startBurst();
     //sendOne();
-    sendZero();
+    //sendZero();
 }
 
 
