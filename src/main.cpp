@@ -6,6 +6,7 @@
 #include "timer.h"
 #include "LED.h"
 #include "receiver.h"
+#include "protocolHandler.h"
 
 #define cursor_step_size 10U
 #define cursor_radius 10U
@@ -44,6 +45,7 @@ int16_t cursor_pos_y = cursor_starty;
 
 // For timer
 uint32_t last_cursor_update_time = 0;
+
 
 void update_cursor_position();
 void check_cursor_bounds();
@@ -106,8 +108,7 @@ int main()
             // LCD brightness control
             read_brightness_from_potentiometer();
         }
-            startBurst();
-
+            sendProtocol();
     }
     return 0;
 }
