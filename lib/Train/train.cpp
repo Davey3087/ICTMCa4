@@ -132,13 +132,22 @@ void train_update(void)
 void train_check_nunchuk_input(void)
 {
     static bool last_c_button_state = false;
+    static bool last_z_button_state = false;
+
     bool c_button_state = nunchuk_is_c_button_pressed();
+    bool z_button_state = nunchuk_is_z_button_pressed();
 
     if (c_button_state && !last_c_button_state)
     {
         train_spawn((uint8_t)jake_position, TRAIN_SINGLE);
     }
 
+    if (z_button_state && !last_z_button_state)
+    {
+        train_spawn((uint8_t)jake_position, TRAIN_DOUBLE);
+    }
+
     last_c_button_state = c_button_state;
+    last_z_button_state = z_button_state;
 }
 

@@ -60,3 +60,8 @@ bool nunchuk_is_c_button_pressed()
 {
     return nunchuk.buttonC();
 }
+
+bool nunchuk_is_z_button_pressed()
+{
+    return nunchuk.buttonZ();
+}

@@ -33,3 +33,15 @@ void draw_game_ui()
         lane_line_x_position += lane_line_x_step_amount;
     }
 }
+
+void draw_lane_lines()
+{
+    uint16_t lane_line_x_position = lane_line_start_x_position;
+
+    // Draw lane lines
+    for (uint8_t i = 0; i < lane_line_count; i++)
+    {
+        display_draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
+        lane_line_x_position += lane_line_x_step_amount;
+    }
+}

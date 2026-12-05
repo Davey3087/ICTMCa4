@@ -84,6 +84,9 @@ void game_update()
         // Update trains
         train_update();
 
+        // Redraw lane lines
+        draw_lane_lines();
+
         // Update Jake's position
         update_jake_position();
         display_jake_position();

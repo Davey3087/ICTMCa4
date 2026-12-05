@@ -100,11 +100,6 @@ void draw_jake_position()
         return;
     }
 
-    if (current_position == previous_position)
-    {
-        return;
-    }
-
     if (previous_position >= 0)
     {
         int16_t previous_x = jake_lane_zero_x_position + previous_position * jake_step_amount;
