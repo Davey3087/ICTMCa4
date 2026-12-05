@@ -66,12 +66,20 @@ void game_update()
 
     last_game_update_time = current_time;
 
-    // Only update if game is not in game over state
-    if (!is_game_over)
-    {
-        // Update nunchuk
-        nunchuk_update();
+    // Update nunchuk
+    nunchuk_update();
 
+    // Only update if game state is not game over
+    if (is_game_over)
+    {
+        // Check for reset command
+        if (gameover_check_z_button())
+        {
+            game_reset();
+        }
+    }
+    else
+    {
         // Check for train spawn command
         train_check_nunchuk_input();
 
@@ -96,4 +104,18 @@ void game_update()
         // Update cursor position
         // cursor_update();
     }
+}
+
+void game_reset()
+{
+    clear_display();
+    train_init();
+    reset_jake_position();
+    reset_jake_ui();
+    
+    draw_game_ui();
+    draw_jake_ui();
+    draw_jake_position();
+
+    is_game_over = false;
 }

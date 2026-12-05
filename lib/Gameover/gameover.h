@@ -4,5 +4,6 @@
 #include <stdint.h>
 
 void gameover_show(void);
+bool gameover_check_z_button(void);
 
 #endif

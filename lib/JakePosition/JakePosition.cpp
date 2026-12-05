@@ -47,3 +47,8 @@ void display_jake_position()
     Serial.print(F("Jake is on track: "));
     Serial.println(jake_position);
 }
+
+void reset_jake_position(void)
+{
+    jake_position = jake_start_position;
+}

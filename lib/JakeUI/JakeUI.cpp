@@ -57,6 +57,13 @@
 #define jake_text_width 24U
 #define jake_text_height 8U
 
+static int8_t previous_position = -1;
+
+void reset_jake_ui(void)
+{
+    previous_position = -1;
+}
+
 void draw_jake_ui()
 {
 
@@ -92,7 +99,6 @@ void draw_jake_ui()
 
 void draw_jake_position()
 {
-    static int8_t previous_position = -1;
     int8_t current_position = jake_position;
 
     if (current_position < 0 || current_position > 4)
