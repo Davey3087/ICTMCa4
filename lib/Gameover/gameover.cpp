@@ -69,34 +69,3 @@ void gameover_show(void)
     display_fill_rect(continue_x + continue_w, continue_y + continue_shadow, continue_shadow, continue_h);
     display_fill_rect(continue_x + continue_shadow, continue_y + continue_h, continue_w, continue_shadow);
 }
-
-bool gameover_check_serial_input(void)
-{
-    const char command[] = gameover_serial_command;
-    const uint8_t command_length = sizeof(command) - 1;
-
-    while (Serial.available() > 0)
-    {
-        char incoming_char = Serial.read();
-
-        if (incoming_char == command[serial_buffer_index])
-        {
-            serial_buffer_index++;
-        }
-        else if (incoming_char == command[0])
-        {
-            serial_buffer_index = 1;
-        }
-        else
-        {
-            serial_buffer_index = 0;
-        }
-
-        if (serial_buffer_index >= command_length)
-        {
-            serial_buffer_index = 0;
-            return true;
-        }
-    }
-    return false;
-}

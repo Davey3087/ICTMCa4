@@ -19,6 +19,10 @@
 // Minimum space above a train before a new train can be spawned in the same lane
 #define train_spawn_margin 10
 
+// Jake hitbox
+#define jake_hitbox_top 218
+#define jake_hitbox_bottom 230
+
 typedef struct
 {
     bool active;
@@ -217,3 +221,20 @@ void train_check_nunchuk_input(void)
     last_z_button_state = z_button_state;
 }
 
+bool train_check_collision(uint8_t lane)
+{
+    for (uint8_t i = 0; i < train_max_count; i++)
+    {
+        if (trains[i].active && trains[i].lane == lane)
+        {
+            int16_t train_top = trains[i].y;
+            int16_t train_bottom = train_top + train_total_height(trains[i].type);
+
+            if (train_bottom >= jake_hitbox_top && train_top <= jake_hitbox_bottom)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}

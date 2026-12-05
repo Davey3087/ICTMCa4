@@ -54,12 +54,6 @@ void game_init()
 
 void game_update()
 {
-    // if (!is_game_over && gameover_check_serial_input())
-    // {
-    //     gameover_show();
-    //     is_game_over = true;
-    // }
-
     // Update brightness
     read_brightness_from_potentiometer();
 
@@ -91,6 +85,13 @@ void game_update()
         update_jake_position();
         display_jake_position();
         draw_jake_position();
+
+        // Check for collision with trains
+        if (train_check_collision(jake_position))
+        {
+            is_game_over = true;
+            gameover_show();
+        }
 
         // Update cursor position
         // cursor_update();
