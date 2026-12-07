@@ -53,10 +53,8 @@ void check_cursor_bounds();
 // Init serial, display and nunchuk
 void setup()
 {
-
-    //Testcode for checking functioning LED
     LEDinit();
-    //End of testcode
+    startProtocol();
 
 
 

@@ -21,16 +21,21 @@ uint8_t logicalTicks = (logicalBurstInMs * 1000) / TICK_LENGTH;
 uint8_t logicalZeroTicks = (logicalZeroLowInMs * 1000) / TICK_LENGTH;
 uint8_t logicalOneTicks = (logicalOneLowInMs * 1000) / TICK_LENGTH; 
 
-enum BurstState
-{
+uint16_t startTicks = 0;
+
+bool protocolBusy = false;
+
+bool getProtocolBusy(){
+    return protocolBusy;
+}
+
+enum BurstState {
     IDLE,
     BURST,
     PAUSE
 };
 
 BurstState burstState = IDLE;
-
-uint16_t startTicks = 0;
 
 void LEDinit()
 {
@@ -47,29 +52,33 @@ void startBurst()
 
     switch (burstState)
     {
-    case IDLE:
-        startTicks = ticks;
-        burstState = BURST;
-        PORTD |= (1 << PORTD6);
-        break;
-
-    case BURST:
-        if ((uint16_t)(ticks - startTicks) >= pulseTicks)
-        {
-            PORTD &= ~(1 << PORTD6);
-
+        case IDLE:
             startTicks = ticks;
-            burstState = PAUSE;
-        }
-        break;
+            burstState = BURST;
+            protocolBusy = true;
 
-    case PAUSE:
-        if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
-        {
-            burstState = IDLE;
+            // LED ON
             PORTD &= ~(1 << PORTD6);
-        }
-        break;
+            break;
+
+        case BURST:
+            if ((uint16_t)(ticks - startTicks) >= pulseTicks)
+            {
+                // LED OFF
+                PORTD |= (1 << PORTD6);
+
+                startTicks = ticks;
+                burstState = PAUSE;
+            }
+            break;
+
+        case PAUSE:
+            if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
+            {
+                burstState = IDLE;
+                protocolBusy = false;
+            }
+            break;
     }
 
     SREG = old_sreg;
@@ -84,32 +93,36 @@ void sendOne()
 
     switch (burstState)
     {
-    case IDLE:
-        startTicks = ticks;
-        burstState = BURST;
-        PORTD |= (1 << PORTD6);
-        break;
-
-    case BURST:
-        if ((uint16_t)(ticks - startTicks) >= logicalTicks)
-        {
-            PORTD &= ~(1 << PORTD6);
-
+        case IDLE:
             startTicks = ticks;
-            burstState = PAUSE;
-        }
-        break;
+            burstState = BURST;
+            protocolBusy = true;
 
-    case PAUSE:
-        if ((uint16_t)(ticks - startTicks) >= logicalOneTicks)
-        {
-            burstState = IDLE;
-        }
-        break;
+            PORTD |= (1 << PORTD6);
+            break;
+
+        case BURST:
+            if ((uint16_t)(ticks - startTicks) >= logicalTicks)
+            {
+                PORTD &= ~(1 << PORTD6);
+
+                startTicks = ticks;
+                burstState = PAUSE;
+            }
+            break;
+
+        case PAUSE:
+            if ((uint16_t)(ticks - startTicks) >= logicalOneTicks)
+            {
+                burstState = IDLE;
+                protocolBusy = false;
+            }
+            break;
     }
 
     SREG = old_sreg;
 }
+
 
 void sendZero()
 {
@@ -120,28 +133,31 @@ void sendZero()
 
     switch (burstState)
     {
-    case IDLE:
-        startTicks = ticks;
-        burstState = BURST;
-        PORTD |= (1 << PORTD6);
-        break;
-
-    case BURST:
-        if ((uint16_t)(ticks - startTicks) >= logicalTicks)
-        {
-            PORTD &= ~(1 << PORTD6);
-
+        case IDLE:
             startTicks = ticks;
-            burstState = PAUSE;
-        }
-        break;
+            burstState = BURST;
+            protocolBusy = true;
 
-    case PAUSE:
-        if ((uint16_t)(ticks - startTicks) >= logicalZeroTicks)
-        {
-            burstState = IDLE;
-        }
-        break;
+            PORTD |= (1 << PORTD6);
+            break;
+
+        case BURST:
+            if ((uint16_t)(ticks - startTicks) >= logicalTicks)
+            {
+                PORTD &= ~(1 << PORTD6);
+
+                startTicks = ticks;
+                burstState = PAUSE;
+            }
+            break;
+
+        case PAUSE:
+            if ((uint16_t)(ticks - startTicks) >= logicalZeroTicks)
+            {
+                burstState = IDLE;
+                protocolBusy = false;
+            }
+            break;
     }
 
     SREG = old_sreg;
