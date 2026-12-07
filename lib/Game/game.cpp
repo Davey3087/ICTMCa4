@@ -10,6 +10,7 @@
 #include "JakeUI.h"
 #include "GameUI.h"
 #include "train.h"
+#include "startscreen.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -28,9 +29,9 @@ void game_init()
 
     // Init train
     train_init();
-
-    // Init cursor
-    // cursor_init();
+  
+    // Draw start screen
+    startscreen_init();
 
     // Init nunchuk
     nunchuk_init();
@@ -100,9 +101,6 @@ void game_update()
             is_game_over = true;
             gameover_show();
         }
-
-        // Update cursor position
-        // cursor_update();
     }
 }
 
