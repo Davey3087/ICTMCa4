@@ -56,8 +56,6 @@ void setup()
     LEDinit();
     startProtocol();
 
-
-
     // Init serial
     //Serial.begin(baudrate);
 

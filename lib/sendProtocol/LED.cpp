@@ -2,12 +2,12 @@
 #include <avr/interrupt.h>
 #include "timer.h"
 
-//bursts for the startburst. Pause is the time the LED is not sending
+// bursts for the startburst. Pause is the time the LED is not sending
 #define startBurstLengthInMs 2.4
 #define burstPauseLengthInMs 0.6
 
-//Low means the time the LED is off. 
-//ZeroLow and Burst are both 0.42ms, if this needs to change in the future they are already seperated
+// Low means the time the LED is off.
+// ZeroLow and Burst are both 0.42ms, if this needs to change in the future they are already seperated
 #define logicalBurstInMs 0.42
 #define logicalZeroLowInMs 0.42
 #define logicalOneLowInMs 1.26
@@ -19,17 +19,19 @@ uint8_t pausePulseTicks = (burstPauseLengthInMs * 1000) / TICK_LENGTH;
 
 uint8_t logicalTicks = (logicalBurstInMs * 1000) / TICK_LENGTH;
 uint8_t logicalZeroTicks = (logicalZeroLowInMs * 1000) / TICK_LENGTH;
-uint8_t logicalOneTicks = (logicalOneLowInMs * 1000) / TICK_LENGTH; 
+uint8_t logicalOneTicks = (logicalOneLowInMs * 1000) / TICK_LENGTH;
 
 uint16_t startTicks = 0;
 
 bool protocolBusy = false;
 
-bool getProtocolBusy(){
+bool getProtocolBusy()
+{
     return protocolBusy;
 }
 
-enum BurstState {
+enum BurstState
+{
     IDLE,
     BURST,
     PAUSE
@@ -39,8 +41,8 @@ BurstState burstState = IDLE;
 
 void LEDinit()
 {
-    DDRD |= (1 << DDD6);
-    PORTD &= ~(1 << PORTD6);
+    DDRD |= (1 << DDD6);       // Set D6 as output
+    PORTD &= ~(1 << PORTD6);   // Set D6 LOW (LED OFF)
 }
 
 void startBurst()
@@ -52,33 +54,35 @@ void startBurst()
 
     switch (burstState)
     {
-        case IDLE:
+    case IDLE:
+        startTicks = ticks;
+        burstState = BURST;
+        protocolBusy = true;
+
+        // LED ON
+        //PORTD |= (1 << PORT6);
+        ir_enable_carrier();
+        break;
+
+    case BURST:
+        if ((uint16_t)(ticks - startTicks) >= pulseTicks)
+        {
+            // LED OFF
+            //PORTD &= ~(1 << PORTD6);
+            ir_disable_carrier();
+
             startTicks = ticks;
-            burstState = BURST;
-            protocolBusy = true;
+            burstState = PAUSE;
+        }
+        break;
 
-            // LED ON
-            PORTD &= ~(1 << PORTD6);
-            break;
-
-        case BURST:
-            if ((uint16_t)(ticks - startTicks) >= pulseTicks)
-            {
-                // LED OFF
-                PORTD |= (1 << PORTD6);
-
-                startTicks = ticks;
-                burstState = PAUSE;
-            }
-            break;
-
-        case PAUSE:
-            if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
-            {
-                burstState = IDLE;
-                protocolBusy = false;
-            }
-            break;
+    case PAUSE:
+        if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
+        {
+            burstState = IDLE;
+            protocolBusy = false;
+        }
+        break;
     }
 
     SREG = old_sreg;
@@ -93,36 +97,36 @@ void sendOne()
 
     switch (burstState)
     {
-        case IDLE:
+    case IDLE:
+        startTicks = ticks;
+        burstState = BURST;
+        protocolBusy = true;
+
+        //PORTD |= (1 << PORT6);
+        ir_enable_carrier();
+        break;
+
+    case BURST:
+        if ((uint16_t)(ticks - startTicks) >= logicalTicks)
+        {
+            //PORTD &= ~(1 << PORTD6);
+            ir_disable_carrier();
             startTicks = ticks;
-            burstState = BURST;
-            protocolBusy = true;
+            burstState = PAUSE;
+        }
+        break;
 
-            PORTD |= (1 << PORTD6);
-            break;
-
-        case BURST:
-            if ((uint16_t)(ticks - startTicks) >= logicalTicks)
-            {
-                PORTD &= ~(1 << PORTD6);
-
-                startTicks = ticks;
-                burstState = PAUSE;
-            }
-            break;
-
-        case PAUSE:
-            if ((uint16_t)(ticks - startTicks) >= logicalOneTicks)
-            {
-                burstState = IDLE;
-                protocolBusy = false;
-            }
-            break;
+    case PAUSE:
+        if ((uint16_t)(ticks - startTicks) >= logicalOneTicks)
+        {
+            burstState = IDLE;
+            protocolBusy = false;
+        }
+        break;
     }
 
     SREG = old_sreg;
 }
-
 
 void sendZero()
 {
@@ -133,31 +137,33 @@ void sendZero()
 
     switch (burstState)
     {
-        case IDLE:
+    case IDLE:
+        startTicks = ticks;
+        burstState = BURST;
+        protocolBusy = true;
+
+        //PORTD |= (1 << PORT6);
+        ir_enable_carrier();
+        break;
+
+    case BURST:
+        if ((uint16_t)(ticks - startTicks) >= logicalTicks)
+        {
+            //PORTD &= ~(1 << PORTD6);
+            ir_disable_carrier();
+
             startTicks = ticks;
-            burstState = BURST;
-            protocolBusy = true;
+            burstState = PAUSE;
+        }
+        break;
 
-            PORTD |= (1 << PORTD6);
-            break;
-
-        case BURST:
-            if ((uint16_t)(ticks - startTicks) >= logicalTicks)
-            {
-                PORTD &= ~(1 << PORTD6);
-
-                startTicks = ticks;
-                burstState = PAUSE;
-            }
-            break;
-
-        case PAUSE:
-            if ((uint16_t)(ticks - startTicks) >= logicalZeroTicks)
-            {
-                burstState = IDLE;
-                protocolBusy = false;
-            }
-            break;
+    case PAUSE:
+        if ((uint16_t)(ticks - startTicks) >= logicalZeroTicks)
+        {
+            burstState = IDLE;
+            protocolBusy = false;
+        }
+        break;
     }
 
     SREG = old_sreg;

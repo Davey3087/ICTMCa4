@@ -6,7 +6,7 @@
 static const uint8_t binaryArray[] =
 {
     1, 0, 1, 1, 1, 0, 0, 0, 1,
-    0, 0, 1, 0, 0, 0, 0, 1, 1
+    0, 0, 1, 0, 0, 0, 0, 1, 1, 1
 };
 
 enum ProtocolState
