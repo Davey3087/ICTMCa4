@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "JakePosition.h"
 #include "nunchuk.h"
+#include "train.h"
 
 #define jake_start_position 2U
 #define jake_max_position 4U
@@ -22,12 +23,17 @@ int8_t update_jake_position()
     {
         if (direction == left && jake_position > jake_min_position)
         {
-            jake_position--;
+            if (!train_check_collision(jake_position - 1))
+            {
+                jake_position--;
+            }
         }
-        
         else if (direction == right && jake_position < jake_max_position)
         {
-        jake_position++;
+            if (!train_check_collision(jake_position + 1))
+            {
+                jake_position++;
+            }
         }
     }
 
@@ -40,4 +46,9 @@ void display_jake_position()
 {
     Serial.print(F("Jake is on track: "));
     Serial.println(jake_position);
+}
+
+void reset_jake_position(void)
+{
+    jake_position = jake_start_position;
 }
