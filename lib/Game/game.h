@@ -4,6 +4,7 @@
 typedef enum {
     STATE_LOBBY,
     STATE_GAME,
+    STATE_ROUTEPLANNER,
     STATE_GAME_OVER
 } GameState_t;
 
