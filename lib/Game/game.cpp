@@ -144,7 +144,10 @@ void game_update()
 
         case STATE_ROUTEPLANNER:
             nunchuk_update();
-            routeplanner_update();
+            if (routeplanner_update())
+            {
+                current_state = STATE_GAME_OVER;
+            }
             break;
 
         case STATE_GAME_OVER:

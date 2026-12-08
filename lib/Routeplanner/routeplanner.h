@@ -2,6 +2,6 @@
 #define ROUTEPLANNER_H
 
 void routeplanner_init(void);
-void routeplanner_update(void);
+bool routeplanner_update(void);
 
 #endif
