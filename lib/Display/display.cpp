@@ -56,6 +56,14 @@ void display_draw_text(int16_t x, int16_t y, uint8_t size, const char *text)
     tft.print(text);
 }
 
+void display_draw_text_inverted(int16_t x, int16_t y, uint8_t size, const char *text)
+{
+    tft.setCursor(x, y);
+    tft.setTextColor(background_color);
+    tft.setTextSize(size);
+    tft.print(text);
+}
+
 void display_draw_fast_h_line(int16_t x, int16_t y, int16_t w)
 {
     tft.drawFastHLine(x, y, w, foreground_color);

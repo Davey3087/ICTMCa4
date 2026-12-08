@@ -63,8 +63,12 @@ void game_update()
     {
         case STATE_LOBBY:
             nunchuk_update();
-            
-            if (nunchuk_is_z_button_pressed()) 
+
+            // Handle role selection
+            startscreen_update();
+
+            // Only start once a role has been chosen
+            if (nunchuk_is_z_button_pressed() && (startscreen_get_role() != ROLE_NONE))
             {
                 clear_display();
                 
