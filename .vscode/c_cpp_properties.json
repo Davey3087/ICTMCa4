@@ -1,0 +1,102 @@
+//
+// !!! WARNING !!! AUTO-GENERATED FILE!
+// PLEASE DO NOT MODIFY IT AND USE "platformio.ini":
+// https://docs.platformio.org/page/projectconf/section_env_build.html#build-flags
+//
+{
+    "configurations": [
+        {
+            "name": "PlatformIO",
+            "includePath": [
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/include",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/src",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Game",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Timer",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Startscreen",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Receiver",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Gameover",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Cursor",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/brightness",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/JakeUI",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Score",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Train",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/JakePosition",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Nunchuk",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/GameUi",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Display",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit ILI9341",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit GFX Library@src-ac08a74c2b277f63bd79d3b6a68484c8/src",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit BusIO",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Nintendo Extension Ctrl/src",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/Wire/src",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/cores/arduino",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/variants/standard",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit GFX Library",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit SH110X",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit STMPE610",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit TSC2007",
+                "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit TouchScreen",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/HID/src",
+                "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
+                ""
+            ],
+            "browse": {
+                "limitSymbolsToIncludedHeaders": true,
+                "path": [
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/include",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/src",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Game",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Timer",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Startscreen",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Receiver",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Gameover",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Cursor",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/brightness",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/JakeUI",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Score",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Train",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/JakePosition",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Nunchuk",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/GameUi",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/lib/Display",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit ILI9341",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit GFX Library@src-ac08a74c2b277f63bd79d3b6a68484c8/src",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit BusIO",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Nintendo Extension Ctrl/src",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/Wire/src",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/cores/arduino",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/variants/standard",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit GFX Library",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit SH110X",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit STMPE610",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit TSC2007",
+                    "/home/maxim/Projects/Microcontrollers/code/ICTMCa4/.pio/libdeps/uno/Adafruit TouchScreen",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/HID/src",
+                    "/home/maxim/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
+                    ""
+                ]
+            },
+            "defines": [
+                "PLATFORMIO=60200",
+                "ARDUINO_AVR_UNO",
+                "F_CPU=16000000L",
+                "ARDUINO_ARCH_AVR",
+                "ARDUINO=10808",
+                "__AVR_ATmega328P__",
+                ""
+            ],
+            "cStandard": "gnu11",
+            "cppStandard": "gnu++11",
+            "compilerPath": "/home/maxim/.platformio/packages/toolchain-atmelavr/bin/avr-gcc",
+            "compilerArgs": [
+                "-mmcu=atmega328p",
+                ""
+            ]
+        }
+    ],
+    "version": 4
+}
