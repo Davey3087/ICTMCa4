@@ -1,6 +1,5 @@
 
 #include "LED.h"
-#include "receiver.h"
 #include "protocolHandler.h"
 
 static const uint8_t binaryArray[] =

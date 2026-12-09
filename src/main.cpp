@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include "game.h"
 #include "LED.h"
-#include "receiver.h"
 #include "protocolHandler.h"
 
 int main()
