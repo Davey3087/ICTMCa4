@@ -12,6 +12,7 @@
 #include "train.h"
 #include "startscreen.h"
 #include "irreceiver.h"
+#include "routeplanner.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -71,17 +72,25 @@ void game_update()
             if (nunchuk_is_z_button_pressed() && (startscreen_get_role() != ROLE_NONE))
             {
                 clear_display();
-                
-                // Init game on start
-                train_init();
-                reset_jake_position();
-                reset_jake_ui();
-                
-                draw_game_ui();
-                draw_jake_ui();
-                display_jake_position();
 
-                current_state = STATE_GAME;
+                if (startscreen_get_role() == ROLE_JAKE)
+                {
+                    // Init game on start
+                    train_init();
+                    reset_jake_position();
+                    reset_jake_ui();
+
+                    draw_game_ui();
+                    draw_jake_ui();
+                    display_jake_position();
+
+                    current_state = STATE_GAME;
+                }
+                else if (startscreen_get_role() == ROLE_ROUTEPLANNER)
+                {
+                    routeplanner_init();
+                    current_state = STATE_ROUTEPLANNER;
+                }
             }
             break;
 
@@ -132,6 +141,14 @@ void game_update()
             }
             break;
         }
+
+        case STATE_ROUTEPLANNER:
+            nunchuk_update();
+            if (routeplanner_update())
+            {
+                current_state = STATE_GAME_OVER;
+            }
+            break;
 
         case STATE_GAME_OVER:
             nunchuk_update();

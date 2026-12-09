@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "JakeUI.h"
 #include "display.h"
 #include "score.h"
@@ -53,9 +54,12 @@
 #define jake_start_y_position 220U
 #define jake_text_size 1U
 #define jake_step_amount 44U
-#define jake_lane_zero_x_position 15U
-#define jake_text_width 24U
+#define lane_zero_center_x_position 27U
+#define font_char_width 6U
 #define jake_text_height 8U
+#define player_max_text_width 24U
+#define player_min_position 0
+#define player_max_position 4
 
 static int8_t previous_position = -1;
 
@@ -97,22 +101,28 @@ void draw_jake_ui()
 
 }
 
-void draw_jake_position()
+void draw_player_position(int8_t current_position, const char *label)
 {
-    int8_t current_position = jake_position;
-
-    if (current_position < 0 || current_position > 4)
+    if (current_position < player_min_position || current_position > player_max_position)
     {
         return;
     }
 
     if (previous_position >= 0)
     {
-        int16_t previous_x = jake_lane_zero_x_position + previous_position * jake_step_amount;
-        display_erase_rect(previous_x, jake_start_y_position, jake_text_width, jake_text_height);
+        // Erase the widest possible label, centered in the previous lane
+        int16_t previous_x = lane_zero_center_x_position + previous_position * jake_step_amount - player_max_text_width / 2;
+        display_erase_rect(previous_x, jake_start_y_position, player_max_text_width, jake_text_height);
     }
 
-    int16_t current_x = jake_lane_zero_x_position + current_position * jake_step_amount;
-    display_draw_text(current_x, jake_start_y_position, jake_text_size, "Jake");
+    // Center the label in the current lane
+    int16_t text_width = strlen(label) * font_char_width * jake_text_size;
+    int16_t current_x = lane_zero_center_x_position + current_position * jake_step_amount - text_width / 2;
+    display_draw_text(current_x, jake_start_y_position, jake_text_size, label);
     previous_position = current_position;
+}
+
+void draw_jake_position()
+{
+    draw_player_position(jake_position, "Jake");
 }
