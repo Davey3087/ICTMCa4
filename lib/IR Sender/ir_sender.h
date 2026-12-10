@@ -1,7 +1,7 @@
 #define startBurstLengthInMs
 #define burstPauseLengthInMs
 
-void LEDinit();
+void led_init();
 void startBurst();
 #ifndef LED_H
 #define LED_H
@@ -9,7 +9,7 @@ void startBurst();
 #include <stdint.h>
 
 // Initialize IR LED pin
-void LEDinit();
+void led_init();
 
 // IR transmission functions
 void startBurst();

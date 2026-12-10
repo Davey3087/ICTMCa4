@@ -1,16 +1,26 @@
+/** 
+ * @file nunchuk.cpp
+ *
+ * @brief Wii nunchuk input via NintendoExtensionCrtl lib
+ */
+
 #include <Arduino.h>
 #include <NintendoExtensionCtrl.h>
 #include "nunchuk.h"
 
-#define nunchuk_left 3U
-#define nunchuk_right 252U
-#define nunchuk_up 253U
-#define nunchuk_down 2U
+#define NUNCHUK_LEFT                (3U)
+#define NUNCHUK_RIGHT               (252U)
+#define NUNCHUK_UP                  (253U)
+#define NUNCHUK_DOWN                (2U)
 
-#define nunchuk_polling_delay 1000U
+#define NUNCHUK_POLLING_DELAY_MS   (1000U)
 
 static Nunchuk nunchuk;
 
+
+/*!
+ * @brief Start the nunchuk and wait until it connects
+ */
 void nunchuk_init()
 {
     nunchuk.begin();
@@ -18,7 +28,7 @@ void nunchuk_init()
     while (!nunchuk.connect())
     {
         Serial.println(F("Nunchuk not found. Please check wiring."));
-        delay(nunchuk_polling_delay);
+        delay(NUNCHUK_POLLING_DELAY_MS);
     }
     Serial.println(F("Nunchuk found!"));
 }
@@ -31,11 +41,11 @@ void nunchuk_update()
 int8_t nunchuk_get_x_delta()
 {
     uint8_t joyX = nunchuk.joyX();
-    if (joyX == nunchuk_left)
+    if (joyX == NUNCHUK_LEFT)
     {
         return -1;
     }
-    else if (joyX == nunchuk_right)
+    else if (joyX == NUNCHUK_RIGHT)
     {
         return 1;
     }
@@ -45,11 +55,11 @@ int8_t nunchuk_get_x_delta()
 int8_t nunchuk_get_y_delta()
 {
     uint8_t joyY = nunchuk.joyY();
-    if (joyY == nunchuk_up)
+    if (joyY == NUNCHUK_UP)
     {
         return -1;
     }
-    else if (joyY == nunchuk_down)
+    else if (joyY == NUNCHUK_DOWN)
     {
         return 1;
     }

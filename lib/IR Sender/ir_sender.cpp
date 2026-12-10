@@ -39,7 +39,7 @@ enum BurstState
 
 BurstState burstState = IDLE;
 
-void LEDinit()
+void led_init()
 {
     DDRD |= (1 << DDD6);       // Set D6 as output
     PORTD &= ~(1 << PORTD6);   // Set D6 LOW (LED OFF)
@@ -50,7 +50,7 @@ void startBurst()
     uint8_t old_sreg = SREG;
     cli();
 
-    uint16_t ticks = getTickCounterProtocol();
+    uint16_t ticks = timer_get_protocol_ticks();
 
     switch (burstState)
     {
@@ -61,7 +61,7 @@ void startBurst()
 
         // LED ON
         //PORTD |= (1 << PORT6);
-        ir_enable_carrier();
+        timer_enable_ir_carrier();
         break;
 
     case BURST:
@@ -69,7 +69,7 @@ void startBurst()
         {
             // LED OFF
             //PORTD &= ~(1 << PORTD6);
-            ir_disable_carrier();
+            timer_disable_ir_carrier();
 
             startTicks = ticks;
             burstState = PAUSE;
@@ -93,7 +93,7 @@ void sendOne()
     uint8_t old_sreg = SREG;
     cli();
 
-    uint16_t ticks = getTickCounterProtocol();
+    uint16_t ticks = timer_get_protocol_ticks();
 
     switch (burstState)
     {
@@ -103,14 +103,14 @@ void sendOne()
         protocolBusy = true;
 
         //PORTD |= (1 << PORT6);
-        ir_enable_carrier();
+        timer_enable_ir_carrier();
         break;
 
     case BURST:
         if ((uint16_t)(ticks - startTicks) >= logicalTicks)
         {
             //PORTD &= ~(1 << PORTD6);
-            ir_disable_carrier();
+            timer_disable_ir_carrier();
             startTicks = ticks;
             burstState = PAUSE;
         }
@@ -133,7 +133,7 @@ void sendZero()
     uint8_t old_sreg = SREG;
     cli();
 
-    uint16_t ticks = getTickCounterProtocol();
+    uint16_t ticks = timer_get_protocol_ticks();
 
     switch (burstState)
     {
@@ -143,14 +143,14 @@ void sendZero()
         protocolBusy = true;
 
         //PORTD |= (1 << PORT6);
-        ir_enable_carrier();
+        timer_enable_ir_carrier();
         break;
 
     case BURST:
         if ((uint16_t)(ticks - startTicks) >= logicalTicks)
         {
             //PORTD &= ~(1 << PORTD6);
-            ir_disable_carrier();
+            timer_disable_ir_carrier();
 
             startTicks = ticks;
             burstState = PAUSE;

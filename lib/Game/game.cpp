@@ -52,12 +52,18 @@ void game_init()
 
     // Init start screen
     startscreen_init();
+
+    led_init();
+
+    startProtocol();
 }
 
 void game_update()
 {
     // Update brightness constantly across all states
     read_brightness_from_potentiometer();
+
+    sendProtocol();
 
     // Handle state machine logic
     switch (current_state)
