@@ -13,6 +13,8 @@
 #include "startscreen.h"
 #include "irreceiver.h"
 #include "routeplanner.h"
+#include "LED.h"
+#include "protocolHandler.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U
@@ -52,12 +54,21 @@ void game_init()
 
     // Init start screen
     startscreen_init();
+
+    // Init IR-Led
+    LEDinit();
+
+    //init protocol handler
+    startProtocol();
 }
 
 void game_update()
 {
     // Update brightness constantly across all states
     read_brightness_from_potentiometer();
+
+    // Update protocol handler
+    sendProtocol();
 
     // Handle state machine logic
     switch (current_state)
