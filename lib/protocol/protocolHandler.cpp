@@ -16,7 +16,7 @@ enum ProtocolState
     SEND_BIT,
     WAIT_BIT,
     PROTOCOL_DONE
-};
+}; 
 
 static ProtocolState protocolState = PROTOCOL_IDLE;
 

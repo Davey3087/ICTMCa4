@@ -6,6 +6,9 @@
 #define startBurstLengthInMs 2.4
 #define burstPauseLengthInMs 0.6
 
+// bursts for the stopburst
+#define stopburstLengthInMs 0.8
+
 // Low means the time the LED is off.
 // ZeroLow and Burst are both 0.42ms, if this needs to change in the future they are already seperated
 #define logicalBurstInMs 0.42
@@ -14,8 +17,10 @@
 
 #define TICK_LENGTH 13.1875
 
-uint8_t pulseTicks = (startBurstLengthInMs * 1000) / TICK_LENGTH;
-uint8_t pausePulseTicks = (burstPauseLengthInMs * 1000) / TICK_LENGTH;
+uint8_t startPulseTicks = (startBurstLengthInMs * 1000) / TICK_LENGTH;
+uint8_t startPausePulseTicks = (burstPauseLengthInMs * 1000) / TICK_LENGTH;
+
+uint8_t stopPulseTicks = (stopburstLengthInMs * 1000) / TICK_LENGTH;
 
 uint8_t logicalTicks = (logicalBurstInMs * 1000) / TICK_LENGTH;
 uint8_t logicalZeroTicks = (logicalZeroLowInMs * 1000) / TICK_LENGTH;
@@ -65,7 +70,7 @@ void startBurst()
         break;
 
     case BURST:
-        if ((uint16_t)(ticks - startTicks) >= pulseTicks)
+        if ((uint16_t)(ticks - startTicks) >= startPulseTicks)
         {
             // LED OFF
             //PORTD &= ~(1 << PORTD6);
@@ -77,7 +82,7 @@ void startBurst()
         break;
 
     case PAUSE:
-        if ((uint16_t)(ticks - startTicks) >= pausePulseTicks)
+        if ((uint16_t)(ticks - startTicks) >= startPausePulseTicks)
         {
             burstState = IDLE;
             protocolBusy = false;
@@ -163,6 +168,38 @@ void sendZero()
             burstState = IDLE;
             protocolBusy = false;
         }
+        break;
+    }
+
+    SREG = old_sreg;
+}
+
+void sendStopBurst()
+{
+    uint8_t old_sreg = SREG;
+    cli();
+
+    uint16_t ticks = getTickCounterProtocol();
+
+    switch (burstState)
+    {
+    case IDLE:
+        startTicks = ticks;
+        burstState = BURST;
+        protocolBusy = true;
+        ir_enable_carrier();
+        break;
+
+    case BURST:
+        if ((uint16_t)(ticks - startTicks) >= stopPulseTicks)
+        {
+            ir_disable_carrier();
+            burstState = IDLE;
+            protocolBusy = false;
+        }
+        break;
+
+    case PAUSE:
         break;
     }
 

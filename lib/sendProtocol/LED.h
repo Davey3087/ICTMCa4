@@ -15,6 +15,7 @@ void LEDinit();
 void startBurst();
 void sendOne();
 void sendZero();
+void sendStopBurst();
 
 // Check whether an LED operation is active
 bool getProtocolBusy();
