@@ -5,7 +5,7 @@
 static const uint8_t binaryArray[] =
 {
     1, 0, 1, 1, 1, 0, 0, 0, 1,
-    0, 0, 1, 0, 0, 0, 0, 1, 1, 1
+    0, 0, 1, 0, 0, 0, 0, 1, 1
 };
 
 enum ProtocolState
@@ -15,8 +15,10 @@ enum ProtocolState
     WAIT_START_BURST,
     SEND_BIT,
     WAIT_BIT,
-    PROTOCOL_DONE
-}; 
+    STOP_BURST_TASK,
+    WAIT_STOP_BURST,
+    PROTOCOL_DONE,
+};
 
 static ProtocolState protocolState = PROTOCOL_IDLE;
 
@@ -76,7 +78,7 @@ void sendProtocol()
 
             if (currentBit >= protocolLength)
             {
-                protocolState = PROTOCOL_DONE;
+                protocolState = STOP_BURST_TASK;
                 break;
             }
 
@@ -116,7 +118,24 @@ void sendProtocol()
             }
 
             break;
+        
+        case STOP_BURST_TASK:
 
+            // Start the stop burst
+            sendStopBurst();
+            protocolState = WAIT_STOP_BURST;
+            break;
+        
+        case WAIT_STOP_BURST:
+            // Continue updating the stop burst
+            sendStopBurst();
+
+            if (!getProtocolBusy())
+            {
+                protocolState = PROTOCOL_DONE;
+            }
+
+            break;
 
         case PROTOCOL_DONE:
             break;
