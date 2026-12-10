@@ -5,9 +5,9 @@
 #include <stdint.h>
 
 // Start transmitting the binary protocol
-void startProtocol();
+void protocol_start();
 
 // Execute the protocol task handler
-void sendProtocol();
+void protocol_send();
 
 #endif

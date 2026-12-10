@@ -1,3 +1,9 @@
+/** @file game_over.cpp
+ *
+ * @brief Game over screen with the score of this round, the high score and
+ *        a continue button
+ */
+
 #include <Arduino.h>
 #include <stdio.h>
 #include <string.h>
@@ -6,41 +12,42 @@
 #include "display.h"
 #include "nunchuk.h"
 
-#define gameover_serial_command "gameover"
-
 // Game Over
-#define gameover_text "GAME OVER"
-#define gameover_text_size 3U
-#define gameover_text_x 79
-#define gameover_text_y 55
+#define GAME_OVER_TEXT              ("GAME OVER")
+#define GAME_OVER_TEXT_SIZE         (3U)
+#define GAME_OVER_TEXT_X            (79)
+#define GAME_OVER_TEXT_Y            (55)
 
 // Score this round
-#define gameover_score_format "Score this round: %u"
-#define gameover_score_text_y 98
+#define GAME_OVER_SCORE_FORMAT      ("Score this round: %u")
+#define GAME_OVER_SCORE_TEXT_Y      (98)
 
 // Highscore
-#define gameover_highscore_format "Highscore: %u"
-#define gameover_highscore_text_y 125
+#define GAME_OVER_HIGHSCORE_FORMAT  ("Highscore: %u")
+#define GAME_OVER_HIGHSCORE_TEXT_Y  (125)
 
-#define gameover_score_text_size 2U
-#define gameover_char_width 6U
-#define gameover_line_length 32U
+#define GAME_OVER_SCORE_TEXT_SIZE   (2U)
+#define GAME_OVER_CHAR_WIDTH        (6U)
+#define gameover_line_length        (32U)
 
 // Continue
-#define continue_x 80
-#define continue_y 153
-#define continue_w 160
-#define continue_h 30
-#define continue_shadow 3
+#define CONTINUE_X                  (80)
+#define CONTINUE_Y                  (153)
+#define CONTINUE_W                  (160)
+#define CONTINUE_H                  (30)
+#define CONTINUE_SHADOW             (3)
 
-#define continue_text "Press (Z) to continue"
-#define continue_text_size 1U
-#define continue_text_x 97
-#define continue_text_y 164
+#define CONTINUE_TEXT               ("Press (Z) to continue")
+#define CONTINUE_TEXT_SIZE          (1U)
+#define CONTINUE_TEXT_X             (97)
+#define CONTINUE_TEXT_Y             (164)
 
-static uint8_t serial_buffer_index = 0;
+static uint8_t serial_buffer_index_u8 = 0;
 static bool b_last_z_button_state = true;
 
+/*!
+ * @brief Clear the screen and draw the game over screen
+ */
 void gameover_show(void)
 {
      // Reset button state to prevent accidental continue
@@ -54,27 +61,30 @@ void gameover_show(void)
     clear_display();
 
     // Draw GAME OVER
-    display_draw_text(gameover_text_x, gameover_text_y, gameover_text_size, gameover_text);
+    display_draw_text(GAME_OVER_TEXT_X, GAME_OVER_TEXT_Y, GAME_OVER_TEXT_SIZE, GAME_OVER_TEXT);
 
     // Draw score
-    snprintf(line, sizeof(line), gameover_score_format, score_get());
-    x = (lcd_x_max - strlen(line) * gameover_char_width * gameover_score_text_size) / 2;
-    display_draw_text(x, gameover_score_text_y, gameover_score_text_size, line);
+    snprintf(line, sizeof(line), GAME_OVER_SCORE_FORMAT, score_get());
+    x = (lcd_x_max - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
+    display_draw_text(x, GAME_OVER_SCORE_TEXT_Y, GAME_OVER_SCORE_TEXT_SIZE, line);
 
     // Draw highscore
-    snprintf(line, sizeof(line), gameover_highscore_format, score_get_highscore());
-    x = (lcd_x_max - strlen(line) * gameover_char_width * gameover_score_text_size) / 2;
-    display_draw_text(x, gameover_highscore_text_y, gameover_score_text_size, line);
+    snprintf(line, sizeof(line), GAME_OVER_HIGHSCORE_FORMAT, score_get_highscore());
+    x = (lcd_x_max - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
+    display_draw_text(x, GAME_OVER_HIGHSCORE_TEXT_Y, GAME_OVER_SCORE_TEXT_SIZE, line);
 
     // Draw button
-    display_draw_rect(continue_x, continue_y, continue_w, continue_h);
-    display_draw_text(continue_text_x, continue_text_y, continue_text_size, continue_text);
+    display_draw_rect(CONTINUE_X, CONTINUE_Y, CONTINUE_W, CONTINUE_H);
+    display_draw_text(CONTINUE_TEXT_X, CONTINUE_TEXT_Y, CONTINUE_TEXT_SIZE, CONTINUE_TEXT);
 
     // Draw button shadow
-    display_fill_rect(continue_x + continue_w, continue_y + continue_shadow, continue_shadow, continue_h);
-    display_fill_rect(continue_x + continue_shadow, continue_y + continue_h, continue_w, continue_shadow);
+    display_fill_rect(CONTINUE_X + CONTINUE_W, CONTINUE_Y + CONTINUE_SHADOW, CONTINUE_SHADOW, CONTINUE_H);
+    display_fill_rect(CONTINUE_X + CONTINUE_SHADOW, CONTINUE_Y + CONTINUE_H, CONTINUE_W, CONTINUE_SHADOW);
 }
 
+/*!
+ * @brief True only on the update in which Z goes from released to pressed
+ */
 bool gameover_check_z_button(void)
 {
     bool z_button_state = nunchuk_is_z_button_pressed();

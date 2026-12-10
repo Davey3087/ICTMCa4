@@ -10,11 +10,12 @@
 void led_init();
 
 // IR transmission functions
-void startBurst();
-void sendOne();
-void sendZero();
+void led_start_burst();
+void led_send_one();
+void led_send_zero();
+void led_run_burst();
 
 // Check whether an LED operation is active
-bool getProtocolBusy();
+bool led_is_busy();
 
 #endif

@@ -1,9 +1,12 @@
 #include <avr/io.h>
 #include "brightness.h"
 
-#define min_brightness 30U
-#define max_brightness 255U
+#define MIN_BRIGHTNESS      (30U)
+#define MAX_BRIGHTNESS      (255U)
 
+/*!
+ * @brief Start PWM on D5 at full brightness and set the ADC
+ */
 void brightness_init(void)
 {
     // Set PWM pin as output
@@ -17,7 +20,7 @@ void brightness_init(void)
     TIMSK0 = 0;
 
     // Set initial brightness
-    OCR0B = max_brightness;
+    OCR0B = MAX_BRIGHTNESS;
 
     // Set ADC to AVcc and left adjust
     ADMUX = (1 << REFS0) | (1 << ADLAR);
@@ -26,12 +29,18 @@ void brightness_init(void)
     ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
 }
 
-void brightness_set(uint8_t brightness)
+/*!
+ * @brief Set the PWM duty cycle (0 = off, 255 = full brightness)
+ */
+void brightness_set(uint8_t brightness_u8)
 {
-    OCR0B = brightness;
+    OCR0B = brightness_u8;
 }
 
-static uint8_t read_potentiometer(void)
+/*!
+ * @brief Run one ADC conversion
+ */
+static uint8_t brightness_read_potentiometer(void)
 {
     // Select ADC channel
     ADCSRA |= (1 << ADSC);
@@ -43,13 +52,18 @@ static uint8_t read_potentiometer(void)
     return ADCH;
 }
 
-void read_brightness_from_potentiometer(void)
+/*!
+ * @brief Read the potentiometer and set the brightness, mapped onto the
+ *        range MIN_BRIGHTNESS to MAX_BRIGHTNESS
+ */
+void brightness_update(void)
 {
     // Read potentiometer value
-    uint8_t pot_value = read_potentiometer();
+    const uint16_t pot_value_u16 = brightness_read_potentiometer();
 
     // Map potentiometer value to brightness range
-    uint8_t brightness = (pot_value * (max_brightness - min_brightness)) / max_brightness + min_brightness;
+    const uint16_t brightness_u16 = (pot_value_u16 * (MAX_BRIGHTNESS - MIN_BRIGHTNESS)) / 
+                                    (MAX_BRIGHTNESS + MIN_BRIGHTNESS);
 
-    brightness_set(brightness);
+    brightness_set(brightness_u16);
 }

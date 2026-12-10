@@ -1,54 +1,67 @@
+/** @file jake.cpp
+ *
+ * @brief Jake's lane position, moved with the nunchuk joystick
+ */
+
 #include <Arduino.h>
 #include "jake.h"
 #include "nunchuk.h"
 #include "train.h"
 
-#define jake_start_position 2U
-#define jake_max_position 4U
-#define jake_min_position 0U
-#define left -1
-#define right 1U
+#define JAKE_START_POSITION     (2U)
+#define JAKE_MAX_POSITION       (4U)
+#define JAKE_MIN_POSITION       (0U)
+#define DIRECTION_LEFT          (-1)
+#define DIRECTION_RIGHT         (1U)
 
 // Initialize Jake's position to the starting position
-int8_t jake_position = jake_start_position;
+static int8_t jake_position_u8 = JAKE_START_POSITION;
 
-int8_t update_jake_position()
+/*!
+ * @brief Move Jake one lane left or right on a new joystick push
+ */
+int8_t jake_update_position()
 {
     // store the previous direction to prevent Jake from moving multiple times in the same input
-    static int8_t previous_direction = 0; 
+    static int8_t previous_direction_u8 = 0; 
 
-    int8_t direction = nunchuk_get_x_delta();
+    const int8_t direction_u8 = nunchuk_get_x_delta();
 
-    if (direction != 0 && previous_direction == 0)
+    if (direction_u8 != 0 && previous_direction_u8 == 0)
     {
-        if (direction == left && jake_position > jake_min_position)
+        if (direction_u8 == DIRECTION_LEFT && (jake_position_u8 > JAKE_MIN_POSITION))
         {
-            if (!train_check_collision(jake_position - 1))
+            if (!train_check_collision(jake_position_u8 - 1))
             {
-                jake_position--;
+                jake_position_u8--;
             }
         }
-        else if (direction == right && jake_position < jake_max_position)
+        else if (direction_u8 == DIRECTION_RIGHT && (jake_position_u8 < JAKE_MAX_POSITION))
         {
-            if (!train_check_collision(jake_position + 1))
+            if (!train_check_collision(jake_position_u8 + 1))
             {
-                jake_position++;
+                jake_position_u8++;
             }
         }
     }
 
-    previous_direction = direction;
+    previous_direction_u8 = direction_u8;
 
-    return jake_position;
+    return jake_position_u8;
 }
 
-void display_jake_position()
+/*!
+ * @brief Put Jake back in the start lane.
+ */
+void jake_reset_position()
 {
-    Serial.print(F("Jake is on track: "));
-    Serial.println(jake_position);
+    jake_position_u8 = JAKE_START_POSITION;
 }
 
-void reset_jake_position(void)
+/*!
+ * @brief Jake's current lane.
+ */
+int8_t jake_get_position(void)
 {
-    jake_position = jake_start_position;
+    return jake_position_u8;
 }

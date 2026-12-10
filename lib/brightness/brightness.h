@@ -5,6 +5,6 @@
 
 void brightness_init(void);
 void brightness_set(uint8_t brightness);
-void read_brightness_from_potentiometer(void);
+void brightness_update(void);
 
 #endif

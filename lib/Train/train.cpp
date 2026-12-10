@@ -146,12 +146,12 @@ void train_check_nunchuk_input(void)
 
     if (b_c_button_state && !b_last_c_button_state)
     {
-        train_spawn((uint8_t)jake_position, TRAIN_SINGLE);
+        train_spawn((uint8_t)jake_position_u8, TRAIN_SINGLE);
     }
 
     if (b_z_button_state && !b_last_z_button_state)
     {
-        train_spawn((uint8_t)jake_position, TRAIN_DOUBLE);
+        train_spawn((uint8_t)jake_position_u8, TRAIN_DOUBLE);
     }
 
     b_last_c_button_state = b_c_button_state;

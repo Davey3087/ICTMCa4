@@ -1,124 +1,133 @@
 
+/** @file protocol.cpp
+ *
+ * @brief Sends one IR frame without blocking
+ */
+
 #include "ir_sender.h"
 #include "protocol_handler.h"
 
-static const uint8_t binaryArray[] =
+static const uint8_t frame_bits[] =
 {
     1, 0, 1, 1, 1, 0, 0, 0, 1,
     0, 0, 1, 0, 0, 0, 0, 1, 1, 1
 };
 
-enum ProtocolState
+enum protocol_state_t
 {
-    PROTOCOL_IDLE,
-    START_BURST_TASK,
-    WAIT_START_BURST,
-    SEND_BIT,
-    WAIT_BIT,
-    PROTOCOL_DONE
+    PROTOCOL_STATE_IDLE,
+    PROTOCOL_STATE_START_BURST,
+    PROTOCOL_STATE_WAIT_START_BURST,
+    PROTOCOL_STATE_SEND_BIT,
+    PROTOCOL_STATE_WAIT_BIT,
+    PROTOCOL_STATE_DONE
 };
 
-static ProtocolState protocolState = PROTOCOL_IDLE;
+static protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
 
-static uint8_t currentBit = 0;
-static const uint8_t protocolLength = sizeof(binaryArray) / sizeof(binaryArray[0]);
+static const uint8_t protocol_length_u8 = sizeof(frame_bits) / sizeof(frame_bits[0]);
 
-static uint8_t currentBitValue = 0;
+static uint8_t current_bit_u8 = 0U;
+static uint8_t current_bit_value_u8 = 0U;
 
-void startProtocol()
+/*!
+ * @brief Start sending a frame, unless a frame is already being sent
+ */
+void protocol_start()
 {
-    if (protocolState != PROTOCOL_IDLE &&
-        protocolState != PROTOCOL_DONE)
+    if (protocol_state != PROTOCOL_STATE_IDLE &&
+        protocol_state != PROTOCOL_STATE_DONE)
     {
         return;
     }
 
-    if (getProtocolBusy())
+    if (led_is_busy())
         return;
 
-    currentBit = 0;
+    current_bit_u8 = 0;
 
-    protocolState = START_BURST_TASK;
+    protocol_state = PROTOCOL_STATE_START_BURST;
 }
 
-
-void sendProtocol()
+/*!
+ * @brief Advance the frame transmission by one step
+ */
+void protocol_send()
 {
-    switch (protocolState)
+    switch (protocol_state)
     {
-        case PROTOCOL_IDLE:
+        case PROTOCOL_STATE_IDLE:
             break;
 
 
-        case START_BURST_TASK:
+        case PROTOCOL_STATE_START_BURST:
 
-            startBurst();
+            led_start_burst();
 
-            protocolState = WAIT_START_BURST;
+            protocol_state = PROTOCOL_STATE_WAIT_START_BURST;
 
             break;
 
 
-        case WAIT_START_BURST:
+        case PROTOCOL_STATE_WAIT_START_BURST:
 
             // Continue updating the start burst
-            startBurst();
+            led_start_burst();
 
-            if (!getProtocolBusy())
+            if (!led_is_busy())
             {
-                protocolState = SEND_BIT;
+                protocol_state = PROTOCOL_STATE_SEND_BIT;
             }
 
             break;
 
 
-        case SEND_BIT:
+        case PROTOCOL_STATE_SEND_BIT:
 
-            if (currentBit >= protocolLength)
+            if (current_bit_u8 >= protocol_length_u8)
             {
-                protocolState = PROTOCOL_DONE;
+                protocol_state = PROTOCOL_STATE_DONE;
                 break;
             }
 
-            currentBitValue = binaryArray[currentBit];
+            current_bit_value_u8 = frame_bits[current_bit_u8];
 
-            if (currentBitValue == 1)
+            if (current_bit_value_u8 == 1)
             {
-                sendOne();
+                led_send_one();
             }
             else
             {
-                sendZero();
+                led_send_zero();
             }
 
-            protocolState = WAIT_BIT;
+            protocol_state = PROTOCOL_STATE_WAIT_BIT;
 
             break;
 
 
-        case WAIT_BIT:
+        case PROTOCOL_STATE_WAIT_BIT:
 
             // Continue updating the current bit
-            if (currentBitValue == 1)
+            if (current_bit_value_u8 == 1)
             {
-                sendOne();
+                led_send_one();
             }
             else
             {
-                sendZero();
+                led_send_zero();
             }
 
-            if (!getProtocolBusy())
+            if (!led_is_busy())
             {
-                currentBit++;
+                current_bit_u8++;
 
-                protocolState = SEND_BIT;
+                protocol_state = PROTOCOL_STATE_SEND_BIT;
             }
 
             break;
 
-
-        case PROTOCOL_DONE:
+        case PROTOCOL_STATE_DONE:
             break;
     }
 }

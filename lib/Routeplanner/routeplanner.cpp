@@ -36,10 +36,10 @@ void routeplanner_init(void)
     b_last_z_button_state = true;
 
     // Looks like jake_ui but this is just a start so you can continue from here
-    reset_jake_ui();
-    draw_game_ui();
-    draw_jake_ui();
-    draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
+    jake_ui_reset();
+    game_draw_ui();
+    jake_ui_draw();
+    jake_ui_draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
 }
 
 /*!
@@ -66,7 +66,7 @@ bool routeplanner_update(void)
             // Already at the edge, stay in the same lane
         }
 
-        draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
+        jake_ui_draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
     }
 
     previous_direction_u8 = direction_u8;

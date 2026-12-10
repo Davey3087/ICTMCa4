@@ -1,47 +1,57 @@
+/** @file game_ui.cpp
+ *
+ * @brief Draws the lane dividers and the lane lines at the
+ *        bottom of each lane
+ */
+
 #include "game_ui.h"
 #include "display.h"
 
-#define lane_devider_start_x_position 0U
-#define lane_devider_y_position 0U
-#define lane_devider_width 10U
-#define lane_devider_height 240U
-#define lane_devider_x_step_amount 44U
-#define lane_devider_count 6U
-#define lane_line_start_x_position 15U
-#define lane_line_y_position 230U
-#define lane_line_length 24U
-#define lane_line_x_step_amount 44U
-#define lane_line_count 5U
+#define LANE_DIVIDER_START_X    (0U)
+#define LANE_DIVIDER_Y          (0U)
+#define LANE_DIVIDER_WIDTH      (10U)
+#define LANE_DIVIDER_HEIGHT     (240U)
+#define LANE_DIVIDER_STEP_X     (44U)
+#define LANE_DIVIDER_COUNT      (6U)
 
-void draw_game_ui()
+#define LANE_LINE_START_X       (15U)
+#define LANE_LINE_Y             (230U)
+#define LANE_LINE_LENGTH        (24U)
+#define LANE_LINE_STEP_X        (44U)
+#define LANE_LINE_COUNT         (5U)
+
+/*!
+ * @brief Draw the lane dividers and lane lines.
+ */
+void game_draw_ui()
 {
-    uint16_t lane_devider_x_position = lane_devider_start_x_position;
-    uint16_t lane_line_x_position = lane_line_start_x_position;
+    uint16_t lane_divider_x_position_u16 = LANE_DIVIDER_START_X;
+    uint16_t lane_line_x_position_u16 = LANE_LINE_START_X;
 
     // Draw lane deviders
-    for (uint8_t i = 0; i < lane_devider_count; i++)
+    for (uint8_t i = 0; i < LANE_DIVIDER_COUNT; i++)
     {
-        display_draw_rect(lane_devider_x_position, lane_devider_y_position, lane_devider_width, lane_devider_height);
-        lane_devider_x_position += lane_devider_x_step_amount;
-        
+        display_draw_rect(lane_divider_x_position_u16, LANE_DIVIDER_Y, 
+                          LANE_DIVIDER_WIDTH, LANE_DIVIDER_HEIGHT);
+        lane_divider_x_position_u16 += LANE_DIVIDER_STEP_X;
     }
 
     // Draw lane lines
-    for (uint8_t i = 0; i < lane_line_count; i++)
+    for (uint8_t i = 0; i < LANE_LINE_COUNT; i++)
     {
-        display_draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
-        lane_line_x_position += lane_line_x_step_amount;
+        display_draw_fast_h_line(lane_line_x_position_u16, LANE_LINE_Y, LANE_LINE_LENGTH);
+        lane_line_x_position_u16 += LANE_LINE_STEP_X;
     }
 }
 
-void draw_lane_lines()
+void game_draw_lines()
 {
-    uint16_t lane_line_x_position = lane_line_start_x_position;
+    uint16_t lane_line_x_position_u16 = LANE_LINE_START_X;
 
     // Draw lane lines
-    for (uint8_t i = 0; i < lane_line_count; i++)
+    for (uint8_t i = 0; i < LANE_LINE_COUNT; i++)
     {
-        display_draw_fast_h_line(lane_line_x_position, lane_line_y_position, lane_line_length);
-        lane_line_x_position += lane_line_x_step_amount;
+        display_draw_fast_h_line(lane_line_x_position_u16, LANE_LINE_Y, LANE_LINE_LENGTH);
+        lane_line_x_position_u16 += LANE_LINE_STEP_X;
     }
 }

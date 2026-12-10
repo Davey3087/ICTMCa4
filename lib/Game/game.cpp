@@ -2,7 +2,6 @@
 #include "game.h"
 #include "nunchuk.h"
 #include "display.h"
-#include "cursor.h"
 #include "brightness.h"
 #include "timer.h"
 #include "jake.h"
@@ -16,22 +15,18 @@
 #include "protocol_handler.h"
 #include "ir_sender.h"
 
-#define baudrate 115200U
-#define game_update_delay 100U
+#define GAME_UPDATE_DELAY 100U
 
-static uint32_t last_game_update_time = 0;
+static uint32_t last_game_update_time_u32 = 0;
 
 // Init state to lobby
 GameState_t current_state = STATE_LOBBY;
 
 // Last received IR frame
-static uint32_t received_frame = 0;
+static uint32_t received_frame_u32 = 0;
 
 void game_init()
 {
-    // Init serial
-    Serial.begin(baudrate);
-
     // Init display
     display_init();
 
@@ -50,22 +45,26 @@ void game_init()
     // Start in lobby state
     current_state = STATE_LOBBY;
 
+    // Clear display
     clear_display();
 
     // Init start screen
     startscreen_init();
 
+    // Init IR LED
     led_init();
 
-    startProtocol();
+    // Start protocol handler
+    protocol_start();
 }
 
 void game_update()
 {
     // Update brightness constantly across all states
-    read_brightness_from_potentiometer();
+    brightness_update();
 
-    sendProtocol();
+    // Send payload
+    protocol_send();
 
     // Handle state machine logic
     switch (current_state)
@@ -86,11 +85,11 @@ void game_update()
                     // Init game on start
                     train_init();
                     reset_jake_position();
-                    reset_jake_ui();
+                    jake_ui_reset();
 
-                    draw_game_ui();
-                    draw_jake_ui();
-                    display_jake_position();
+                    game_draw_ui();
+                    jake_ui_draw();
+                    jake_ui_draw_jake_position();
 
                     current_state = STATE_GAME;
                 }
@@ -105,24 +104,24 @@ void game_update()
         case STATE_GAME:
         {
             // Store received IR frames
-            uint32_t ir_frame;
-            while (ir_receiver_read(&ir_frame))
+            uint32_t ir_frame_u32;
+            while (ir_receiver_read(&ir_frame_u32))
             {
-                received_frame = ir_frame;
+                received_frame_u32 = ir_frame_u32;
 
                 for (int8_t i = IR_FRAME_BITS - 1; i >= 0; i--)
                 {
-                    Serial.print((received_frame & (1UL << i)) ? '1' : '0');
+                    Serial.print((received_frame_u32 & (1UL << i)) ? '1' : '0');
                 }
                 Serial.println();
             }
 
-            uint32_t current_time = timer_get_millis();
-            if ((current_time - last_game_update_time) < game_update_delay)
+            uint32_t current_time_u32 = timer_get_millis();
+            if ((current_time_u32 - last_game_update_time_u32) < GAME_UPDATE_DELAY)
             {
                 return;
             }
-            last_game_update_time = current_time;
+            last_game_update_time_u32 = current_time_u32;
 
             // Update nunchuk
             nunchuk_update();
@@ -134,15 +133,14 @@ void game_update()
             train_update();
 
             // Redraw lane lines
-            draw_lane_lines();
+            game_draw_lines();
 
             // Update Jake's position
             update_jake_position();
-            display_jake_position();
-            draw_jake_position();
+            jake_ui_draw_jake_position();
 
             // Check for collision with trains
-            if (train_check_collision(jake_position))
+            if (train_check_collision(jake_position_u8))
             {
                 current_state = STATE_GAME_OVER;
                 gameover_show();

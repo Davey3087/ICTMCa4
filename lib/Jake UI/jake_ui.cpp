@@ -1,3 +1,9 @@
+/** @file jake_ui.cpp
+ *
+ * @brief Side panel and player label shown in lanes
+ */
+
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "jake_ui.h"
@@ -5,124 +11,174 @@
 #include "score.h"
 #include "jake.h"
 
-#define score_box_x_position 235U
-#define score_box_y_position 5U
-#define score_box_width 80U
-#define score_box_height 60U
-#define selected_power_up_box_x_position 235U
-#define selected_power_up_box_y_position 70U
-#define selected_power_up_box_width 80U
-#define selected_power_up_box_height 60U
-#define high_score_label_x_position 240U
-#define high_score_label_y_position 9U
-#define high_score_value_x_position 240U
-#define high_score_value_y_position 18U
-#define current_score_label_x_position 240U
-#define current_score_label_y_position 37U
-#define current_score_value_x_position 240U
-#define current_score_value_y_position 46U
-#define score_label_text_size 1U
-#define score_value_text_size 1U
-#define score_value_lenght 8U
-#define tempus_circle_x_position 255U
-#define tempus_circle_y_position 100U
-#define tempus_circle_radius 15U
-#define tempus_text_x_position 275U
-#define tempus_text_y_position 91U
-#define tempus_text_size 1U
-#define tempus_amount_text_x_position 275U
-#define tempus_amount_text_y_position 101U
-#define tempus_amount_text_size 1U
-#define star_up_x0_position 255U
-#define star_up_y0_position 150U
-#define star_up_x1_position 242U
-#define star_up_y1_position 173U
-#define star_up_x2_position 268U
-#define star_up_y2_position 173U
-#define star_down_x0_position 255U
-#define star_down_y0_position 180U
-#define star_down_x1_position 242U
-#define star_down_y1_position 157U
-#define star_down_x2_position 268U
-#define star_down_y2_position 157U
-#define invincibility_label_x_position 275U
-#define invincibility_label_y_position 156U
-#define invincibility_count_x_position 275U
-#define invincibility_count_y_position 166U
-#define invincibility_text_size 1U
-#define invincibility_count_text_size 1U
-#define jake_start_y_position 220U
-#define jake_text_size 1U
-#define jake_step_amount 44U
-#define lane_zero_center_x_position 27U
-#define FONT_CHAR_WIDTH 6U
-#define jake_text_height 8U
-#define player_max_text_width 24U
-#define player_min_position 0
-#define player_max_position 4
+// Size of one character of the default font at text size 1
+#define FONT_CHAR_WIDTH         (6U)
+#define FONT_CHAR_HEIGHT        (8)
 
-static int8_t previous_position = -1;
+// Score box
+#define SCORE_BOX_X             (235)
+#define SCORE_BOX_Y             (5)
+#define SCORE_BOX_WIDTH         (80)
+#define SCORE_BOX_HEIGHT        (60)
 
-void reset_jake_ui(void)
+#define HIGHSCORE_LABEL_X       (240)
+#define HIGHSCORE_LABEL_Y       (9)
+#define HIGHSCORE_VALUE_X       (240)
+#define HIGHSCORE_VALUE_Y       (18)
+#define SCORE_LABEL_X           (240)
+#define SCORE_LABEL_Y           (37)
+#define SCORE_VALUE_X           (240)
+#define SCORE_VALUE_Y           (46)
+#define SCORE_TEXT_SIZE         (1U)
+
+// 65535
+#define SCORE_BUFFER_LENGTH     (8U)
+
+// Selected power-up box
+#define POWER_UP_BOX_X          (235)
+#define POWER_UP_BOX_Y          (70)
+#define POWER_UP_BOX_WIDTH      (80)
+#define POWER_UP_BOX_HEIGHT     (60)
+
+// Tempus power-up: circle icon, name and amount
+#define TEMPUS_CIRCLE_X         (255)
+#define TEMPUS_CIRCLE_Y         (100)
+#define TEMPUS_CIRCLE_RADIUS    (15)
+#define TEMPUS_TEXT_X           (275)
+#define TEMPUS_TEXT_Y           (91)
+#define TEMPUS_AMOUNT_X         (275)
+#define TEMPUS_AMOUNT_Y         (101)
+
+// Might power-up: star icon, name and amount
+#define STAR_UP_X0              (255)
+#define STAR_UP_Y0              (150)
+#define STAR_UP_X1              (242)
+#define STAR_UP_Y1              (173)
+#define STAR_UP_X2              (268)
+#define STAR_UP_Y2              (173)
+#define STAR_DOWN_X0            (255)
+#define STAR_DOWN_Y0            (180)
+#define STAR_DOWN_X1            (242)
+#define STAR_DOWN_Y1            (157)
+#define STAR_DOWN_X2            (268)
+#define STAR_DOWN_Y2            (157)
+#define MIGHT_TEXT_X            (275)
+#define MIGHT_TEXT_Y            (156)
+#define MIGHT_AMOUNT_X          (275)
+#define MIGHT_AMOUNT_Y          (166)
+
+#define POWER_UP_TEXT_SIZE      (1U)
+
+// Player label in the lanes
+#define PLAYER_TEXT_Y           (220)
+#define PLAYER_TEXT_SIZE        (1U)
+#define PLAYER_MAX_TEXT_WIDTH   (24)
+#define LANE_ZERO_CENTER_X      (27)
+#define LANE_STEP_X             (44)
+#define PLAYER_MIN_POSITION     (0)
+#define PLAYER_MAX_POSITION     (4)
+
+// No label has been drawn yet
+#define NO_POSITION             (-1)
+
+static int8_t previous_position_u8 = NO_POSITION;
+
+/*!
+ * @brief Reset tabel
+ */
+void jake_ui_reset(void)
 {
-    previous_position = -1;
+    previous_position_u8 = NO_POSITION;
 }
 
-void draw_jake_ui()
+/*!
+ * @brief Draw the side panel: score box and power-ups.
+ */
+void jake_ui_draw(void)
 {
+    char line[SCORE_BUFFER_LENGTH];
 
-    // Draw selected power-up box
-    display_draw_rect(selected_power_up_box_x_position, selected_power_up_box_y_position, selected_power_up_box_width, selected_power_up_box_height);
+    display_draw_rect(POWER_UP_BOX_X, POWER_UP_BOX_Y, POWER_UP_BOX_WIDTH,
+                      POWER_UP_BOX_HEIGHT);
+    display_draw_rect(SCORE_BOX_X, SCORE_BOX_Y, SCORE_BOX_WIDTH,
+                      SCORE_BOX_HEIGHT);
 
-    // Draw score box 
-    display_draw_rect(score_box_x_position, score_box_y_position, score_box_width, score_box_height);
+    // High score label and value
+    display_draw_text(HIGHSCORE_LABEL_X, HIGHSCORE_LABEL_Y, SCORE_TEXT_SIZE,
+                      "HIGHSCORE:");
+    (void)snprintf(line, sizeof(line), "%u", score_get_highscore());
+    display_draw_text(HIGHSCORE_VALUE_X, HIGHSCORE_VALUE_Y, SCORE_TEXT_SIZE,
+                      line);
 
-    // Draw highscore and current high score value
-    char line[score_value_lenght];
-    display_draw_text(high_score_label_x_position, high_score_label_y_position, score_label_text_size, "HIGHSCORE:");
-    snprintf(line, sizeof(line), "%u", score_get_highscore());
-    display_draw_text(high_score_value_x_position, high_score_value_y_position, score_value_text_size, line);
-    
-    // Draw current score text and value
-    display_draw_text(current_score_label_x_position, current_score_label_y_position, score_label_text_size, "SCORE:");
-    snprintf(line, sizeof(line), "%u", score_get());
-    display_draw_text(current_score_value_x_position, current_score_value_y_position, score_value_text_size, line);
+    // Current score label and value
+    display_draw_text(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_TEXT_SIZE,
+                      "SCORE:");
+    (void)snprintf(line, sizeof(line), "%u", score_get());
+    display_draw_text(SCORE_VALUE_X, SCORE_VALUE_Y, SCORE_TEXT_SIZE, line);
 
-    // Draw Tempus power-up icon, text, and amount
-    display_draw_circle(tempus_circle_x_position, tempus_circle_y_position, tempus_circle_radius);
-    display_draw_text(tempus_text_x_position, tempus_text_y_position, tempus_text_size, "TEMPUS");
-    display_draw_text(tempus_amount_text_x_position, tempus_amount_text_y_position, tempus_amount_text_size, "3x");
+    // Tempus power-up
+    display_draw_circle(TEMPUS_CIRCLE_X, TEMPUS_CIRCLE_Y,
+                        TEMPUS_CIRCLE_RADIUS);
+    display_draw_text(TEMPUS_TEXT_X, TEMPUS_TEXT_Y, POWER_UP_TEXT_SIZE,
+                      "TEMPUS");
+    display_draw_text(TEMPUS_AMOUNT_X, TEMPUS_AMOUNT_Y, POWER_UP_TEXT_SIZE,
+                      "3x");
 
-    // Draw Might power-up icon, text, and amount
-    display_draw_triangle(star_up_x0_position, star_up_y0_position, star_up_x1_position, star_up_y1_position, star_up_x2_position, star_up_y2_position);
-    display_draw_triangle(star_down_x0_position, star_down_y0_position, star_down_x1_position, star_down_y1_position, star_down_x2_position, star_down_y2_position);
-    display_draw_text(invincibility_label_x_position, invincibility_label_y_position, invincibility_text_size, "MIGHT");
-    display_draw_text(invincibility_count_x_position, invincibility_count_y_position, invincibility_count_text_size, "1x");
-
+    // Might power-up
+    display_draw_triangle(STAR_UP_X0, STAR_UP_Y0, STAR_UP_X1, STAR_UP_Y1,
+                          STAR_UP_X2, STAR_UP_Y2);
+    display_draw_triangle(STAR_DOWN_X0, STAR_DOWN_Y0,
+                          STAR_DOWN_X1, STAR_DOWN_Y1,
+                          STAR_DOWN_X2, STAR_DOWN_Y2);
+    display_draw_text(MIGHT_TEXT_X, MIGHT_TEXT_Y, POWER_UP_TEXT_SIZE,
+                      "MIGHT");
+    display_draw_text(MIGHT_AMOUNT_X, MIGHT_AMOUNT_Y, POWER_UP_TEXT_SIZE,
+                      "1x");
 }
 
-void draw_player_position(int8_t current_position, const char *label)
+/*!
+ * @brief Draw a player label centred in a lane and erase it from the lane
+ *        it was drawn in before
+ */
+void jake_ui_draw_player_position(int8_t position_u8, const char *p_label)
 {
-    if (current_position < player_min_position || current_position > player_max_position)
+    if ((position_u8 >= PLAYER_MIN_POSITION) &&
+        (position_u8 <= PLAYER_MAX_POSITION))
     {
-        return;
-    }
+        // At most 4 characters at size 1 (24 pixels), fits in an int16_t
+        const int16_t text_width =
+            (int16_t)(strlen(p_label) * FONT_CHAR_WIDTH * PLAYER_TEXT_SIZE);
+        const int16_t text_x =
+            jake_ui_lane_center_x(position_u8) - (text_width / 2);
 
-    if (previous_position >= 0)
-    {
-        // Erase the widest possible label, centered in the previous lane
-        int16_t previous_x = lane_zero_center_x_position + previous_position * jake_step_amount - player_max_text_width / 2;
-        display_erase_rect(previous_x, jake_start_y_position, player_max_text_width, jake_text_height);
-    }
+        if (NO_POSITION != previous_position_u8)
+        {
+            // Erase the widest possible label in the previous lane
+            const int16_t previous_x =
+                jake_ui_lane_center_x(previous_position_u8) -
+                (PLAYER_MAX_TEXT_WIDTH / 2);
 
-    // Center the label in the current lane
-    int16_t text_width = strlen(label) * FONT_CHAR_WIDTH * jake_text_size;
-    int16_t current_x = lane_zero_center_x_position + current_position * jake_step_amount - text_width / 2;
-    display_draw_text(current_x, jake_start_y_position, jake_text_size, label);
-    previous_position = current_position;
+            display_erase_rect(previous_x, PLAYER_TEXT_Y,
+                               PLAYER_MAX_TEXT_WIDTH, FONT_CHAR_HEIGHT);
+        }
+
+        display_draw_text(text_x, PLAYER_TEXT_Y, PLAYER_TEXT_SIZE, p_label);
+        previous_position_u8 = position_u8;
+    }
 }
 
-void draw_jake_position()
+/*!
+ * @brief Draw the "Jake" label in Jake's current lane.
+ */
+void jake_ui_draw_jake_position(void)
 {
-    draw_player_position(jake_position, "Jake");
+    jake_ui_draw_player_position(jake_get_position(), "Jake");
+}
+
+/*!
+ * @brief X coordinate of the middle of a lane.
+ */
+static int16_t jake_ui_lane_center_x(int8_t position_u8)
+{
+    return LANE_ZERO_CENTER_X + (position_u8 * LANE_STEP_X);
 }
