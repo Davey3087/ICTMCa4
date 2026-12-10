@@ -103,6 +103,7 @@ void timer_disable_ir_carrier(void)
 /*!
 * @brief Ticks since timer_init(). Wraps at 65536
 */
-uint16_t timer_get_protocol_ticks(){
+uint16_t timer_get_protocol_ticks(void)
+{
     return protocol_tick_counter_u16;
 }

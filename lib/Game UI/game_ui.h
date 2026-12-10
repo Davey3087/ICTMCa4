@@ -4,4 +4,4 @@
 void game_draw_ui(void);
 void game_draw_lines(void);
 
-#endif
+#endif /* GAME_UI_H */

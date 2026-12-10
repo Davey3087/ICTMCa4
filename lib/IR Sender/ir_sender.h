@@ -1,21 +1,12 @@
 #ifndef IR_SENDER_H
 #define IR_SENDER_H
 
-#define startBurstLengthInMs
-#define burstPauseLengthInMs
+#include <stdbool.h>
 
-#include <stdint.h>
+void led_init(void);
+void led_start_burst(void);
+void led_send_one(void);
+void led_send_zero(void);
+bool led_is_busy(void);
 
-// Initialize IR LED pin
-void led_init();
-
-// IR transmission functions
-void led_start_burst();
-void led_send_one();
-void led_send_zero();
-void led_run_burst();
-
-// Check whether an LED operation is active
-bool led_is_busy();
-
-#endif
+#endif /* IR_SENDER_H */

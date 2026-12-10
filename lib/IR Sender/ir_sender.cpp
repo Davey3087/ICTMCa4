@@ -89,24 +89,24 @@ void led_send_zero(void)
 /*!
  * @brief Advance the burst state machine by one step
  */
-static void led_run_burst(uint16_t burst_ticks, uint16_t pause_ticks)
+static void led_run_burst(uint16_t burst_ticks_u16, uint16_t pause_ticks_u16)
 {
-    uint8_t  sreg = SREG;
-    uint16_t now;
-    uint16_t elapsed;
+    uint8_t  sreg_u8 = SREG;
+    uint16_t now_u16;
+    uint16_t elapsed_u16;
 
     cli();
 
-    now = timer_get_protocol_ticks();
+    now_u16 = timer_get_protocol_ticks();
 
     // The tick counter wraps at 65536
-    elapsed = (uint16_t)(now - start_ticks_u16);
+    elapsed_u16 = (uint16_t)(now_u16 - start_ticks_u16);
 
     switch (burst_state)
     {
         case BURST_STATE_IDLE:
         {
-            start_ticks_u16 = now;
+            start_ticks_u16 = now_u16;
             burst_state = BURST_STATE_BURST;
             b_busy = true;
             timer_enable_ir_carrier();
@@ -115,10 +115,10 @@ static void led_run_burst(uint16_t burst_ticks, uint16_t pause_ticks)
 
         case BURST_STATE_BURST:
         {
-            if (elapsed >= burst_ticks)
+            if (elapsed_u16 >= burst_ticks_u16)
             {
                 timer_disable_ir_carrier();
-                start_ticks_u16 = now;
+                start_ticks_u16 = now_u16;
                 burst_state = BURST_STATE_PAUSE;
             }
         }
@@ -126,7 +126,7 @@ static void led_run_burst(uint16_t burst_ticks, uint16_t pause_ticks)
 
         case BURST_STATE_PAUSE:
         {
-            if (elapsed >= pause_ticks)
+            if (elapsed_u16 >= pause_ticks_u16)
             {
                 burst_state = BURST_STATE_IDLE;
                 b_busy = false;
@@ -143,5 +143,5 @@ static void led_run_burst(uint16_t burst_ticks, uint16_t pause_ticks)
         break;
     }
 
-    SREG = sreg;
+    SREG = sreg_u8;
 }

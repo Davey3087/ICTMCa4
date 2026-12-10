@@ -127,7 +127,7 @@ void ir_receiver_init(void)
 /*!
  * @brief Take the oldest frame from the queue
  */
-bool ir_receiver_read(uint32_t *frame)
+bool ir_receiver_read(uint32_t *p_frame)
 {
     bool b_available = false;
     uint8_t sreg_u8 = SREG;
@@ -138,7 +138,7 @@ bool ir_receiver_read(uint32_t *frame)
     // If the queue is not empty, return the next frame
     if (queue_tail_u8 != queue_head_u8)
     {
-        *frame = queue_u32[queue_tail_u8];
+        *p_frame = queue_u32[queue_tail_u8];
         queue_tail_u8 = (queue_tail_u8 + 1U) & (QUEUE_SIZE - 1U);
         b_available = true;
     }

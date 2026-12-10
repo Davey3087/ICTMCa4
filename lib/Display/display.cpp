@@ -64,11 +64,11 @@ void display_draw_text(int16_t pos_x_u16, int16_t pos_y_u16, uint8_t size_u8, co
     tft.print(p_text);
 }
 
-void display_draw_text_inverted(int16_t pos_x_u16, int16_t pos_y_u16, uint8_t size, const char *p_text)
+void display_draw_text_inverted(int16_t pos_x_u16, int16_t pos_y_u16, uint8_t size_u8, const char *p_text)
 {
     tft.setCursor(pos_x_u16, pos_y_u16);
     tft.setTextColor(BACKGROUND_COLOR);
-    tft.setTextSize(size);
+    tft.setTextSize(size_u8);
     tft.print(p_text);
 }
 

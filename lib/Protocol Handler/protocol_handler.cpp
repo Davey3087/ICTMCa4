@@ -4,6 +4,7 @@
  * @brief Sends one IR frame without blocking
  */
 
+#include <stdint.h>
 #include "ir_sender.h"
 #include "protocol_handler.h"
 
@@ -13,7 +14,7 @@ static const uint8_t frame_bits[] =
     0, 0, 1, 0, 0, 0, 0, 1, 1, 1
 };
 
-enum protocol_state_t
+typedef enum
 {
     PROTOCOL_STATE_IDLE,
     PROTOCOL_STATE_START_BURST,
@@ -21,7 +22,7 @@ enum protocol_state_t
     PROTOCOL_STATE_SEND_BIT,
     PROTOCOL_STATE_WAIT_BIT,
     PROTOCOL_STATE_DONE
-};
+} protocol_state_t;
 
 static protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
 
@@ -33,7 +34,7 @@ static uint8_t current_bit_value_u8 = 0U;
 /*!
  * @brief Start sending a frame, unless a frame is already being sent
  */
-void protocol_start()
+void protocol_start(void)
 {
     if (protocol_state != PROTOCOL_STATE_IDLE &&
         protocol_state != PROTOCOL_STATE_DONE)
@@ -52,7 +53,7 @@ void protocol_start()
 /*!
  * @brief Advance the frame transmission by one step
  */
-void protocol_send()
+void protocol_send(void)
 {
     switch (protocol_state)
     {

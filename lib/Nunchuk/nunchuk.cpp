@@ -20,7 +20,7 @@ static Nunchuk nunchuk;
 /*!
  * @brief Start the nunchuk and wait until it connects
  */
-void nunchuk_init()
+void nunchuk_init(void)
 {
     nunchuk.begin();
 
@@ -36,7 +36,7 @@ void nunchuk_init()
 /*!
  * @brief Read new data from nunchuk
  */
-void nunchuk_update()
+void nunchuk_update(void)
 {
     nunchuk.update();
 }
@@ -44,48 +44,48 @@ void nunchuk_update()
 /*!
  * @brief Horizontal joystick input. -1 = left, 1 = right, otherwise 0.
  */
-int8_t nunchuk_get_x_delta()
+int8_t nunchuk_get_x_delta(void)
 {
     const uint8_t joy_x_u8 = nunchuk.joyX();
-    int8_t delta_u8 = 0;
+    int8_t delta_i8 = 0;
 
     if (NUNCHUK_LEFT == joy_x_u8)
     {
-        delta_u8 = -1;
+        delta_i8 = -1;
     }
     else if (NUNCHUK_RIGHT == joy_x_u8)
     {
-        delta_u8 = 1;
+        delta_i8 = 1;
     }
 
-    return delta_u8;
+    return delta_i8;
 }
 
 
 /*!
  * @brief Vertical joystick input. -1 = up, 1 = down, otherwise 0.
  */
-int8_t nunchuk_get_y_delta()
+int8_t nunchuk_get_y_delta(void)
 {
     const uint8_t joy_y_u8 = nunchuk.joyY();
-    int8_t delta_u8 = 0;
+    int8_t delta_i8 = 0;
 
     if (NUNCHUK_UP == joy_y_u8)
     {
-        delta_u8 = -1;
+        delta_i8 = -1;
     }
     else if (NUNCHUK_DOWN == joy_y_u8)
     {
-        delta_u8 = 1;
+        delta_i8 = 1;
     }
 
-    return delta_u8;
+    return delta_i8;
 }
 
 /*!
  * @brief True while C is held
  */
-bool nunchuk_is_c_button_pressed()
+bool nunchuk_is_c_button_pressed(void)
 {
     return nunchuk.buttonC();
 }
@@ -93,7 +93,7 @@ bool nunchuk_is_c_button_pressed()
 /*!
  * @brief True while Z is held
  */
-bool nunchuk_is_z_button_pressed()
+bool nunchuk_is_z_button_pressed(void)
 {
     return nunchuk.buttonZ();
 }

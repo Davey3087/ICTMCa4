@@ -3,10 +3,8 @@
 
 #include <stdint.h>
 
-extern int8_t jake_position_u8;
-
-int8_t update_jake_position(void);
-void reset_jake_position(void);
+int8_t jake_update_position(void);
+void jake_reset_position(void);
 int8_t jake_get_position(void);
 
-#endif
+#endif /* JAKE_H */

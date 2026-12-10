@@ -20,7 +20,7 @@
 static uint32_t last_game_update_time_u32 = 0;
 
 // Init state to lobby
-GameState_t current_state = STATE_LOBBY;
+game_state_t current_state = STATE_LOBBY;
 
 // Last received IR frame
 static uint32_t received_frame_u32 = 0;
@@ -84,7 +84,7 @@ void game_update()
                 {
                     // Init game on start
                     train_init();
-                    reset_jake_position();
+                    jake_reset_position();
                     jake_ui_reset();
 
                     game_draw_ui();
@@ -136,11 +136,11 @@ void game_update()
             game_draw_lines();
 
             // Update Jake's position
-            update_jake_position();
+            jake_update_position();
             jake_ui_draw_jake_position();
 
             // Check for collision with trains
-            if (train_check_collision(jake_position_u8))
+            if (train_check_collision(jake_get_position()))
             {
                 current_state = STATE_GAME_OVER;
                 gameover_show();

@@ -65,12 +65,12 @@ void gameover_show(void)
 
     // Draw score
     snprintf(line, sizeof(line), GAME_OVER_SCORE_FORMAT, score_get());
-    x = (lcd_x_max - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
+    x = (LCD_X_MAX - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
     display_draw_text(x, GAME_OVER_SCORE_TEXT_Y, GAME_OVER_SCORE_TEXT_SIZE, line);
 
     // Draw highscore
     snprintf(line, sizeof(line), GAME_OVER_HIGHSCORE_FORMAT, score_get_highscore());
-    x = (lcd_x_max - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
+    x = (LCD_X_MAX - strlen(line) * GAME_OVER_CHAR_WIDTH * GAME_OVER_SCORE_TEXT_SIZE) / 2;
     display_draw_text(x, GAME_OVER_HIGHSCORE_TEXT_Y, GAME_OVER_SCORE_TEXT_SIZE, line);
 
     // Draw button

@@ -17,10 +17,10 @@
 
 static bool check_z_button_pressed(void);
 
-static int8_t routeplanner_position_u8 = ROUTEPLANNER_START_POSITION;
+static int8_t routeplanner_position_i8 = ROUTEPLANNER_START_POSITION;
 
 // Store the previous direction so one joystick push moves only one lane
-static int8_t previous_direction_u8 = 0;
+static int8_t previous_direction_i8 = 0;
 
 // Z is still held when this screen opens
 // So start as pressed to only react to a new press
@@ -31,15 +31,15 @@ static bool b_last_z_button_state = true;
  */
 void routeplanner_init(void)
 {
-    routeplanner_position_u8 = ROUTEPLANNER_START_POSITION;
-    previous_direction_u8 = 0;
+    routeplanner_position_i8 = ROUTEPLANNER_START_POSITION;
+    previous_direction_i8 = 0;
     b_last_z_button_state = true;
 
     // Looks like jake_ui but this is just a start so you can continue from here
     jake_ui_reset();
     game_draw_ui();
     jake_ui_draw();
-    jake_ui_draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
+    jake_ui_draw_player_position(routeplanner_position_i8, ROUTEPLANNER_LABEL);
 }
 
 /*!
@@ -47,29 +47,29 @@ void routeplanner_init(void)
  */
 bool routeplanner_update(void)
 {
-    const int8_t direction_u8 = nunchuk_get_x_delta();
+    const int8_t direction_i8 = nunchuk_get_x_delta();
 
-    if ((direction_u8 != 0) && (previous_direction_u8 == 0))
+    if ((direction_i8 != 0) && (previous_direction_i8 == 0))
     {
-        if ((direction_u8 < 0) && 
-                (routeplanner_position_u8 > ROUTEPLANNER_MIN_POSITION))
+        if ((direction_i8 < 0) && 
+                (routeplanner_position_i8 > ROUTEPLANNER_MIN_POSITION))
         {
-            routeplanner_position_u8--;
+            routeplanner_position_i8--;
         }
-        else if ((direction_u8 > 0) && 
-                (routeplanner_position_u8 < ROUTEPLANNER_MAX_POSITION))
+        else if ((direction_i8 > 0) && 
+                (routeplanner_position_i8 < ROUTEPLANNER_MAX_POSITION))
         {
-            routeplanner_position_u8++;
+            routeplanner_position_i8++;
         }
         else
         {
             // Already at the edge, stay in the same lane
         }
 
-        jake_ui_draw_player_position(routeplanner_position_u8, ROUTEPLANNER_LABEL);
+        jake_ui_draw_player_position(routeplanner_position_i8, ROUTEPLANNER_LABEL);
     }
 
-    previous_direction_u8 = direction_u8;
+    previous_direction_i8 = direction_i8;
 
     // For now "Z" goes to the game over screen to avoid a softlock and this still needs to be changed
     if (check_z_button_pressed())

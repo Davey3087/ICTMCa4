@@ -83,6 +83,9 @@
 
 static int8_t previous_position_u8 = NO_POSITION;
 
+// Prototype
+static int16_t jake_ui_lane_center_x(int8_t position_u8);
+
 /*!
  * @brief Reset tabel
  */
@@ -140,16 +143,16 @@ void jake_ui_draw(void)
  * @brief Draw a player label centred in a lane and erase it from the lane
  *        it was drawn in before
  */
-void jake_ui_draw_player_position(int8_t position_u8, const char *p_label)
+void jake_ui_draw_player_position(int8_t position_i8, const char *p_label)
 {
-    if ((position_u8 >= PLAYER_MIN_POSITION) &&
-        (position_u8 <= PLAYER_MAX_POSITION))
+    if ((position_i8 >= PLAYER_MIN_POSITION) &&
+        (position_i8 <= PLAYER_MAX_POSITION))
     {
         // At most 4 characters at size 1 (24 pixels), fits in an int16_t
         const int16_t text_width =
             (int16_t)(strlen(p_label) * FONT_CHAR_WIDTH * PLAYER_TEXT_SIZE);
         const int16_t text_x =
-            jake_ui_lane_center_x(position_u8) - (text_width / 2);
+            jake_ui_lane_center_x(position_i8) - (text_width / 2);
 
         if (NO_POSITION != previous_position_u8)
         {
@@ -163,7 +166,7 @@ void jake_ui_draw_player_position(int8_t position_u8, const char *p_label)
         }
 
         display_draw_text(text_x, PLAYER_TEXT_Y, PLAYER_TEXT_SIZE, p_label);
-        previous_position_u8 = position_u8;
+        previous_position_u8 = position_i8;
     }
 }
 

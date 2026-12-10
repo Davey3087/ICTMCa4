@@ -41,12 +41,12 @@
 #define START_BUTTON_Y              (170)
 
 // Prototypes
-static int16_t get_text_width(const char *p_text, uint8_t size);
-static void    draw_centered_text(int16_t pos_y, const char *p_text,
-                                  uint8_t size);
-static void    draw_button(int16_t pos_x, int16_t pos_y, int16_t width,
-                           int16_t height, const char *p_text,
-                           bool b_selected);
+static int16_t get_text_width(const char *p_text, uint8_t size_u8);
+static void    draw_centered_text(int16_t pos_y_u16, const char *p_text,
+                                  uint8_t size_u8);
+static void    draw_button(int16_t pos_x_u16, int16_t pos_y_u16,
+                           int16_t width_u16, int16_t height_u16,
+                           const char *p_text, bool b_selected);
 static int16_t get_role_button_x(role_t role);
 static void    draw_hover_outline(role_t role, bool b_visible);
 static void    draw_role_button(role_t role);
@@ -72,7 +72,7 @@ void startscreen_init(void)
     draw_hover_outline(hovered_role, true);
 
     // Draw start button, centered
-    int16_t start_button_x_u16 = (lcd_x_max - START_BUTTON_WIDTH) / 2;
+    int16_t start_button_x_u16 = (LCD_X_MAX - START_BUTTON_WIDTH) / 2;
     draw_button(start_button_x_u16, START_BUTTON_Y, START_BUTTON_WIDTH, 
                 START_BUTTON_HEIGHT, START_BUTTON_TEXT, false);
 }
@@ -143,7 +143,7 @@ static int16_t get_text_width(const char *p_text, uint8_t size_u8)
  */
 static void draw_centered_text(int16_t pos_y_u16, const char *p_text, uint8_t size_u8)
 {
-    const int16_t pos_x_u16 = (lcd_x_max - get_text_width(p_text, size_u8)) / 2;
+    const int16_t pos_x_u16 = (LCD_X_MAX - get_text_width(p_text, size_u8)) / 2;
     display_draw_text(pos_x_u16, pos_y_u16, size_u8, p_text);
 }
 
@@ -181,7 +181,7 @@ static int16_t get_role_button_x(role_t role)
 {
     // Center the two equally sized role buttons as a pair
     const int16_t jake_button_x_u16 = 
-        (lcd_x_max - ((2 * ROLE_BUTTON_WIDTH) + ROLE_BUTTON_GAP)) / 2;
+        (LCD_X_MAX - ((2 * ROLE_BUTTON_WIDTH) + ROLE_BUTTON_GAP)) / 2;
 
     if (role == ROLE_ROUTEPLANNER)
     {
