@@ -1,5 +1,5 @@
-#ifndef IRRECEIVER_H
-#define IRRECEIVER_H
+#ifndef IR_RECEIVER_H
+#define IR_RECEIVER_H
 
 #include <stdint.h>
 #include <stdbool.h>

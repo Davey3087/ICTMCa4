@@ -1,10 +1,8 @@
+#ifndef IR_SENDER_H
+#define IR_SENDER_H
+
 #define startBurstLengthInMs
 #define burstPauseLengthInMs
-
-void led_init();
-void startBurst();
-#ifndef LED_H
-#define LED_H
 
 #include <stdint.h>
 
@@ -20,7 +18,3 @@ void sendZero();
 bool getProtocolBusy();
 
 #endif
-
-void sendOne();
-void sendZero();
-bool getProtocolBusy();

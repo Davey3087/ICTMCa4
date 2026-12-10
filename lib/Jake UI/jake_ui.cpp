@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <string.h>
-#include "JakeUI.h"
+#include "jake_ui.h"
 #include "display.h"
 #include "score.h"
-#include "JakePosition.h"
+#include "jake.h"
 
 #define score_box_x_position 235U
 #define score_box_y_position 5U
@@ -55,7 +55,7 @@
 #define jake_text_size 1U
 #define jake_step_amount 44U
 #define lane_zero_center_x_position 27U
-#define font_char_width 6U
+#define FONT_CHAR_WIDTH 6U
 #define jake_text_height 8U
 #define player_max_text_width 24U
 #define player_min_position 0
@@ -116,7 +116,7 @@ void draw_player_position(int8_t current_position, const char *label)
     }
 
     // Center the label in the current lane
-    int16_t text_width = strlen(label) * font_char_width * jake_text_size;
+    int16_t text_width = strlen(label) * FONT_CHAR_WIDTH * jake_text_size;
     int16_t current_x = lane_zero_center_x_position + current_position * jake_step_amount - text_width / 2;
     display_draw_text(current_x, jake_start_y_position, jake_text_size, label);
     previous_position = current_position;

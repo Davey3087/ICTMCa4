@@ -1,4 +1,4 @@
-#include "GameUI.h"
+#include "game_ui.h"
 #include "display.h"
 
 #define lane_devider_start_x_position 0U

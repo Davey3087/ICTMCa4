@@ -13,10 +13,9 @@
 #define NUNCHUK_UP                  (253U)
 #define NUNCHUK_DOWN                (2U)
 
-#define NUNCHUK_POLLING_DELAY_MS   (1000U)
+#define NUNCHUK_POLLING_DELAY_MS    (1000U)
 
 static Nunchuk nunchuk;
-
 
 /*!
  * @brief Start the nunchuk and wait until it connects
@@ -30,47 +29,70 @@ void nunchuk_init()
         Serial.println(F("Nunchuk not found. Please check wiring."));
         delay(NUNCHUK_POLLING_DELAY_MS);
     }
+
     Serial.println(F("Nunchuk found!"));
 }
 
+/*!
+ * @brief Read new data from nunchuk
+ */
 void nunchuk_update()
 {
     nunchuk.update();
 }
 
+/*!
+ * @brief Horizontal joystick input. -1 = left, 1 = right, otherwise 0.
+ */
 int8_t nunchuk_get_x_delta()
 {
-    uint8_t joyX = nunchuk.joyX();
-    if (joyX == NUNCHUK_LEFT)
+    const uint8_t joy_x_u8 = nunchuk.joyX();
+    int8_t delta_u8 = 0;
+
+    if (NUNCHUK_LEFT == joy_x_u8)
     {
-        return -1;
+        delta_u8 = -1;
     }
-    else if (joyX == NUNCHUK_RIGHT)
+    else if (NUNCHUK_RIGHT == joy_x_u8)
     {
-        return 1;
+        delta_u8 = 1;
     }
-    return 0;
+
+    return delta_u8;
 }
 
+
+/*!
+ * @brief Vertical joystick input. -1 = up, 1 = down, otherwise 0.
+ */
 int8_t nunchuk_get_y_delta()
 {
-    uint8_t joyY = nunchuk.joyY();
-    if (joyY == NUNCHUK_UP)
+    const uint8_t joy_y_u8 = nunchuk.joyY();
+    int8_t delta_u8 = 0;
+
+    if (NUNCHUK_UP == joy_y_u8)
     {
-        return -1;
+        delta_u8 = -1;
     }
-    else if (joyY == NUNCHUK_DOWN)
+    else if (NUNCHUK_DOWN == joy_y_u8)
     {
-        return 1;
+        delta_u8 = 1;
     }
-    return 0;
+
+    return delta_u8;
 }
 
+/*!
+ * @brief True while C is held
+ */
 bool nunchuk_is_c_button_pressed()
 {
     return nunchuk.buttonC();
 }
 
+/*!
+ * @brief True while Z is held
+ */
 bool nunchuk_is_z_button_pressed()
 {
     return nunchuk.buttonZ();

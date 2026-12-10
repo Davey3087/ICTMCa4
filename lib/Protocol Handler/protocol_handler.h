@@ -1,6 +1,6 @@
 
-#ifndef PROTOCOLHANDLER_H
-#define PROTOCOLHANDLER_H
+#ifndef PROTOCOL_HANDLER_H
+#define PROTOCOL_HANDLER_H
 
 #include <stdint.h>
 

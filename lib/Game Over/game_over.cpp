@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "score.h"
-#include "gameover.h"
+#include "game_over.h"
 #include "display.h"
 #include "nunchuk.h"
 
@@ -39,12 +39,12 @@
 #define continue_text_y 164
 
 static uint8_t serial_buffer_index = 0;
-static bool last_z_button_state = true;
+static bool b_last_z_button_state = true;
 
 void gameover_show(void)
 {
      // Reset button state to prevent accidental continue
-    last_z_button_state = true;
+    b_last_z_button_state = true;
 
     // Used for centering text on display
     char line[gameover_line_length];
@@ -78,7 +78,7 @@ void gameover_show(void)
 bool gameover_check_z_button(void)
 {
     bool z_button_state = nunchuk_is_z_button_pressed();
-    bool z_button_pressed = (z_button_state && !last_z_button_state);
-    last_z_button_state = z_button_state;
+    bool z_button_pressed = (z_button_state && !b_last_z_button_state);
+    b_last_z_button_state = z_button_state;
     return z_button_pressed;
 }

@@ -15,6 +15,7 @@ void train_draw(uint8_t train_index);
 void train_remove(const train_type_t *train, int16_t pos_y);
 void train_init(void);
 void train_update(void);
+uint16_t train_total_height(train_type_t type);
 bool train_spawn(uint8_t lane, train_type_t type);
 
 // Check nunchuk input for train spawn commands

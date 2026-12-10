@@ -1,5 +1,5 @@
-#ifndef JAKEUI_H
-#define JAKEUI_H
+#ifndef JAKE_UI_H
+#define JAKE_UI_H
 
 #include <stdint.h>
 

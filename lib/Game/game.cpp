@@ -5,14 +5,16 @@
 #include "cursor.h"
 #include "brightness.h"
 #include "timer.h"
-#include "JakePosition.h"
-#include "gameover.h"
-#include "JakeUI.h"
-#include "GameUI.h"
+#include "jake.h"
+#include "game_over.h"
+#include "jake_ui.h"
+#include "game_ui.h"
 #include "train.h"
 #include "startscreen.h"
-#include "irreceiver.h"
+#include "ir_receiver.h"
 #include "routeplanner.h"
+#include "protocol_handler.h"
+#include "ir_sender.h"
 
 #define baudrate 115200U
 #define game_update_delay 100U

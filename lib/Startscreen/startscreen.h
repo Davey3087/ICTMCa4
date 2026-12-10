@@ -5,10 +5,10 @@ typedef enum {
     ROLE_NONE,
     ROLE_JAKE,
     ROLE_ROUTEPLANNER
-} Role_t;
+} role_t;
 
 void startscreen_init(void);
 void startscreen_update(void);
-Role_t startscreen_get_role(void);
+role_t startscreen_get_role(void);
 
 #endif

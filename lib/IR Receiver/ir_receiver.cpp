@@ -1,95 +1,106 @@
+/** 
+ * @file ir_receiver.cpp
+ *
+ * @brief Decodes IR frames from the receiver on PD2.
+ *        Timer1 measures the time in between falling edges.
+ *        Complete frames are put in a small queue.
+ */
+
 #include <avr/io.h>
 #include <avr/interrupt.h>
-#include "irreceiver.h"
+#include "ir_receiver.h"
 
 // Timer1, prescaler 8 at 16 MHz, 1 tick = 0.5 us
-#define us_to_ticks(us) ((uint16_t)((us) * 2U))
+#define TICKS_PER_US                (2U)
 
 // Falling edge, burst to burst timing
 // Start burst boundaries +- 400 us (2.6 ms to 3.4 ms)
-#define start_burst_min us_to_ticks(2600U)
-#define start_burst_max us_to_ticks(3400U)
+#define START_BURST_MIN             (2600U * TICKS_PER_US)
+#define START_BURST_MAX             (3400U * TICKS_PER_US)
 
 // Data bit boundaries +- 300 us (0.6 ms to 2.1 ms)
-#define bit_min us_to_ticks(600U)
-#define bit_threshold us_to_ticks(1260U)
-#define bit_max us_to_ticks(2100U)
+#define BIT_MIN                     (600U * TICKS_PER_US)
+#define BIT_THRESHOLD               (1260U * TICKS_PER_US)
+#define BIT_MAX                     (2100U * TICKS_PER_US)
 
 // For multiple frames
 // For futher expansion, the queue size must be a power of 2!
-#define queue_size 4U
+#define QUEUE_SIZE                  (4U)
 
 // Queue of received frames
-static volatile uint32_t queue[queue_size];
-static volatile uint8_t queue_head = 0;
-static volatile uint8_t queue_tail = 0;
+static volatile uint32_t    queue_u32[QUEUE_SIZE];
+static volatile uint8_t     queue_head_u8 = 0U;
+static volatile uint8_t     queue_tail_u8 = 0U;
 
 // Only used inside the ISR
-static uint16_t last_edge = 0;
-static uint32_t shift_register = 0;
-static uint8_t bit_count = 0;
-static bool receiving = false;
+static uint16_t last_edge_u16 = 0U;
+static uint32_t shift_register_u32 = 0U;
+static uint8_t  bit_count_u8 = 0U;
+static bool     b_receiving = false;
 
-
-// Triggeres on falling edge of IR receiver
+/*!
+ * @brief INT0. Runs every falling edge of IR receiver output
+ */
 ISR(INT0_vect)
 {
-    uint16_t now = TCNT1;
-    uint16_t interval = now - last_edge;
-    last_edge = now;
+    const uint16_t now_u16 = TCNT1;
 
-    // Start burst
-    if (interval >= start_burst_min && interval <= start_burst_max)
+    // Timer1 wraps at 66536
+    const uint16_t interval_u16 = (uint16_t)(now_u16 - last_edge_u16);
+
+    last_edge_u16 = now_u16;
+
+    if ((interval_u16 >= START_BURST_MIN) && (interval_u16 <= START_BURST_MAX))
     {
-        receiving = true;
-        shift_register = 0;
-        bit_count = 0;
-        return;
+        // Start burst
+        b_receiving = true;
+        shift_register_u32 = 0U;
+        bit_count_u8 = 0U;
     }
-
-    // Ignore edges if not receiving a frame
-    if (!receiving)
+    else if (!b_receiving)
     {
-        return;
+        // Ignore edges if not receiving a frame
     }
-
-    // Data bit
-    if (interval < bit_min || interval > bit_max)
+    else if (interval_u16 < BIT_MIN || interval_u16 > BIT_MAX)
     {
-        receiving = false;
-        return;
+        // Invalid bit timing
+        b_receiving = false;
     }
-
-    // Shift in the new bit
-    shift_register <<= 1;
-
-    // If interval is greater than threshold, its a 1, otherwise its a 0
-    if (interval > bit_threshold)
+    else
     {
-        shift_register |= 1UL;
-    }
-    bit_count++;
+        // Shift in the new bit
+        shift_register_u32 <<= 1;
 
-    // The edge that completes the last bit is the stop burst
-    if (bit_count == IR_FRAME_BITS)
-    {
-        uint8_t next = (queue_head + 1U) & (queue_size - 1U);
-
-        // If queue is full drop the frame, otherwise add it to the quee
-        if (next != queue_tail)
+        // If interval is greater than threshold, its a 1, otherwise its a 0
+        if (interval_u16 > BIT_THRESHOLD)
         {
-            queue[queue_head] = shift_register;
-            queue_head = next;
+            shift_register_u32 |= 1UL;
         }
-        receiving = false;
+        bit_count_u8++;
+
+        // The edge that completes the last bit is the stop burst
+        if (bit_count_u8 == IR_FRAME_BITS)
+        {
+            const uint8_t next_u8 = (queue_head_u8 + 1U) & (QUEUE_SIZE - 1U);
+
+            // If queue is full drop the frame, otherwise add it to the quee
+            if (next_u8 != queue_tail_u8)
+            {
+                queue_u32[queue_head_u8] = shift_register_u32;
+                queue_head_u8 = next_u8;
+            }
+            b_receiving = false;
+        }
     }
 }
 
-
+/*!
+ * @brief Configure PD2/INT0 and Timer1
+ */
 void ir_receiver_init(void)
 {
     // Save SREG
-    uint8_t sreg = SREG;
+    uint8_t sreg_u8 = SREG;
 
     // Disable interrupts
     cli();
@@ -108,26 +119,30 @@ void ir_receiver_init(void)
     EIFR = (1 << INTF0);
     EIMSK |= (1 << INT0);
 
-    SREG = sreg;
+    SREG = sreg_u8;
     sei();
 }
 
+
+/*!
+ * @brief Take the oldest frame from the queue
+ */
 bool ir_receiver_read(uint32_t *frame)
 {
-    bool available = false;
-    uint8_t sreg = SREG;
+    bool b_available = false;
+    uint8_t sreg_u8 = SREG;
 
     // Disable interrupts
     cli();
 
     // If the queue is not empty, return the next frame
-    if (queue_tail != queue_head)
+    if (queue_tail_u8 != queue_head_u8)
     {
-        *frame = queue[queue_tail];
-        queue_tail = (queue_tail + 1U) & (queue_size - 1U);
-        available = true;
+        *frame = queue_u32[queue_tail_u8];
+        queue_tail_u8 = (queue_tail_u8 + 1U) & (QUEUE_SIZE - 1U);
+        b_available = true;
     }
 
-    SREG = sreg;
-    return available;
+    SREG = sreg_u8;
+    return b_available;
 }

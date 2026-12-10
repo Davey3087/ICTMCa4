@@ -1,5 +1,5 @@
-#ifndef JAKE_POSITION_H
-#define JAKE_POSITION_H
+#ifndef JAKE_H
+#define JAKE_H
 
 #include <stdint.h>
 
