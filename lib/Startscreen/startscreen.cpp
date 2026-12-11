@@ -13,7 +13,7 @@
 #define FONT_CHAR_WIDTH             (6U)
 #define FONT_CHAR_HEIGHT            (8U)
 
-#define TITLE_TEXT                  "Treintris"
+#define TITLE_TEXT                  "Get Railed"
 #define TITLE_SIZE                  (4U)
 #define TITLE_Y                     (25)
 
