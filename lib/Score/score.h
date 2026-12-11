@@ -6,4 +6,4 @@
 uint16_t score_get(void);
 uint16_t score_get_highscore(void);
 
-#endif
+#endif /* SCORE_H */

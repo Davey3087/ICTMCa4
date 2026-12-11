@@ -1,34 +1,53 @@
+/** 
+ * @file timer.cpp
+ *
+ * @brief Timer2 tick source (38 kHz IR carrier on D6)
+ */
+
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include "timer.h"
-#include "LED.h"
 
-// ~1,002ms at 76 compare matches (38kHz carrier)
-#define IR_TICKS_PER_MS 76U
+// Timer2 runs at 16 MHz without prescaler and restarts after
+// TIMER2_COMPARE_VALUE + 1 = 211 counts
+// One compare match (tick) takes 13.1875 us.
+// Toggling every tick gives ~37.9 kHz carrier.
+#define TIMER2_COMPARE_VALUE    (210U)
 
-static volatile uint32_t millis_counter_u32 = 0;
-static volatile uint8_t ir_ticks_counter_u8 = 0;
-static volatile uint16_t tickCounterProtocol = 0;
-static volatile bool carrierEnabled = false;
+// 76 ticks = ~1.002 ms
+#define IR_TICKS_PER_MS         (76U)
 
+static volatile uint32_t millis_counter_u32 = 0U;
+static volatile uint8_t ms_tick_counter_u8 = 0U;
+static volatile uint16_t protocol_tick_counter_u16 = 0U;
+static volatile bool b_carrier_enabled = false;
+
+/*!
+* @brief Timer2 compare match, runs once per tick (13.1875 us)
+*/
 ISR(TIMER2_COMPA_vect)
 {
-    // Carrier: toggle D6 every compare match -> ~37.9kHz square wave
-    if (carrierEnabled)
+    if (b_carrier_enabled)
     {
-        PIND = (1 << PIND6);          // writing 1 to PINx toggles the pin (ATmega328P)
+        // Toggle LED pin
+        PIND = (1 << PIND6);
     }
 
-    ir_ticks_counter_u8++;
-    if (ir_ticks_counter_u8 >= IR_TICKS_PER_MS)
+    ms_tick_counter_u8++;
+
+    if (ms_tick_counter_u8 >= IR_TICKS_PER_MS)
     {
-        ir_ticks_counter_u8 = 0;
+        ms_tick_counter_u8 = 0;
         millis_counter_u32++;
     }
 
-    tickCounterProtocol++;
+    protocol_tick_counter_u16++;
 }
 
+/*!
+* @brief Start Timer2 in CTC mode, with a compare match every 13.1875 us
+*        and enable interupts
+*/
 void timer_init(void)
 {
     // Set Timer2 to CTC mode with no prescaling
@@ -36,7 +55,7 @@ void timer_init(void)
     TCCR2B = (1 << CS20);
 
     // Set compare value for 1ms interrupt
-    OCR2A = 210;
+    OCR2A = TIMER2_COMPARE_VALUE;
 
     // Reset Timer2 counter
     TCNT2 = 0;
@@ -48,27 +67,43 @@ void timer_init(void)
     sei();
 }
 
+/*!
+* @brief Milliseconds since timer_init()
+*/
 uint32_t timer_get_millis(void)
 {
-    uint32_t current_millis;
+    uint32_t millis;
     uint8_t sreg = SREG;
+
     cli();
-    current_millis = millis_counter_u32;
+    millis = millis_counter_u32;
     SREG = sreg;
-    return current_millis;
+
+    return millis;
 }
 
-void ir_enable_carrier(void)
+/*!
+* @brief Start the 38 kHz carrier
+*/
+void timer_enable_ir_carrier(void)
 {
-    carrierEnabled = true;
+    b_carrier_enabled = true;
 }
 
-void ir_disable_carrier(void)
+/*!
+* @brief Stop the 38 kHz carrier and switch LED off
+*/
+void timer_disable_ir_carrier(void)
 {
-    carrierEnabled = false;
-    PORTD &= ~(1 << PORTD6);          // make sure LED is off between bursts
+    b_carrier_enabled = false;
+    // Make sure LED is off between bursts
+    PORTD &= ~(1 << PORTD6);
 }
 
-uint16_t getTickCounterProtocol(){
-    return tickCounterProtocol;
+/*!
+* @brief Ticks since timer_init(). Wraps at 65536
+*/
+uint16_t timer_get_protocol_ticks(void)
+{
+    return protocol_tick_counter_u16;
 }

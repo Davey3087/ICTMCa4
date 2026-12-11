@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 void brightness_init(void);
-void brightness_set(uint8_t brightness);
-void read_brightness_from_potentiometer(void);
+void brightness_set(uint8_t brightness_u8);
+void brightness_update(void);
 
-#endif
+#endif /* BRIGHTNESS_H */
