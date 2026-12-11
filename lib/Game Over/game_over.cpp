@@ -42,7 +42,6 @@
 #define CONTINUE_TEXT_X             (97)
 #define CONTINUE_TEXT_Y             (164)
 
-static uint8_t serial_buffer_index_u8 = 0;
 static bool b_last_z_button_state = true;
 
 /*!
