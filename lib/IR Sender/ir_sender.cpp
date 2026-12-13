@@ -93,6 +93,14 @@ void led_send_zero(void)
 }
 
 /*!
+ * @brief Send the stop burst
+ */
+void led_stop_burst(void)
+{
+    led_run_burst(STOP_BURST_TICKS, STOP_PAUSE_TICKS);
+}
+
+/*!
  * @brief Advance the burst state machine by one step
  */
 static void led_run_burst(uint16_t burst_ticks_u16, uint16_t pause_ticks_u16)
