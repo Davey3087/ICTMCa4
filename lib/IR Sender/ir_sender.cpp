@@ -15,6 +15,8 @@
 #define DATA_BURST_US           (420UL)
 #define ZERO_LOW_US             (420UL)
 #define ONE_LOW_US              (1260UL)
+#define STOP_BURST_US           (800UL)
+#define STOP_PAUSE_US           (0UL)
 
 // One timer tick is 211 CPU cycles at 16 cycles per us (13.1875 us)
 // must match TIMER2_COMPARE_VALUE in timer.cpp
@@ -31,6 +33,10 @@
     ((ZERO_LOW_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
 #define ONE_LOW_TICKS \
     ((ONE_LOW_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
+#define STOP_BURST_TICKS \
+    ((STOP_BURST_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
+#define STOP_PAUSE_TICKS \
+    ((STOP_PAUSE_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
 
 typedef enum
 {
