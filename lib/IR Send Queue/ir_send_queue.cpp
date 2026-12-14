@@ -16,7 +16,7 @@ static volatile uint8_t     send_queue_tail_u8 = 0U;
 /*!
  * @brief Returns true if send queue is empty and false if send queue is not empty
  */
-static bool is_send_queue_empty()
+bool is_send_queue_empty()
 {
     if (send_queue_head_u8 == send_queue_tail_u8)
     {
@@ -41,3 +41,24 @@ void send_queue_push(uint32_t frame)
 
 }
 
+/*!
+ * @brief Pop the oldest frame from the send queue.
+ */
+bool send_queue_pop(uint32_t *p_frame)
+{
+    if (!is_send_queue_empty())
+    {
+        *p_frame = send_queue_u32[send_queue_tail_u8];
+        send_queue_tail_u8++;
+
+        if (send_queue_tail_u8 == SEND_QUEUE_SIZE)
+        {
+            send_queue_tail_u8 = SEND_QUEUE_START_POSITION;
+        }
+
+        return true;
+    }
+
+    return false;
+
+}
