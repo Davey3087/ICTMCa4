@@ -11,7 +11,7 @@
 static const uint8_t frame_bits[] =
 {
     1, 0, 1, 1, 1, 0, 0, 0, 1,
-    0, 0, 1, 0, 0, 0, 0, 1, 1
+    0, 0, 1, 0, 0, 0, 0, 1, 1, 1
 };
 
 typedef enum
@@ -21,12 +21,10 @@ typedef enum
     PROTOCOL_STATE_WAIT_START_BURST,
     PROTOCOL_STATE_SEND_BIT,
     PROTOCOL_STATE_WAIT_BIT,
-    PROTOCOL_STATE_STOP_BURST,
-    PROTOCOL_STATE_WAIT_STOP_BURST,
     PROTOCOL_STATE_DONE
 } protocol_state_t;
 
-static protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
+static volatile protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
 
 static const uint8_t protocol_length_u8 = sizeof(frame_bits) / sizeof(frame_bits[0]);
 
@@ -89,7 +87,7 @@ void protocol_send(void)
 
             if (current_bit_u8 >= protocol_length_u8)
             {
-                protocol_state = PROTOCOL_STATE_STOP_BURST;
+                protocol_state = PROTOCOL_STATE_DONE;
                 break;
             }
 
@@ -126,27 +124,6 @@ void protocol_send(void)
                 current_bit_u8++;
 
                 protocol_state = PROTOCOL_STATE_SEND_BIT;
-            }
-
-            break;
-
-
-        case PROTOCOL_STATE_STOP_BURST:
-
-            led_stop_burst();
-
-            protocol_state = PROTOCOL_STATE_WAIT_STOP_BURST;
-
-            break;
-
-        case PROTOCOL_STATE_WAIT_STOP_BURST:
-        
-            // Continue updating the stop burst
-            led_stop_burst();
-
-            if (!led_is_busy())
-            {
-                protocol_state = PROTOCOL_STATE_DONE;
             }
 
             break;

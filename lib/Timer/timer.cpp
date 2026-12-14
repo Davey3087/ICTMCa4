@@ -7,6 +7,7 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include "timer.h"
+#include "protocol_handler.h"
 
 // Timer2 runs at 16 MHz without prescaler and restarts after
 // TIMER2_COMPARE_VALUE + 1 = 211 counts
@@ -42,6 +43,11 @@ ISR(TIMER2_COMPA_vect)
     }
 
     protocol_tick_counter_u16++;
+
+    if ((protocol_tick_counter_u16 & 1U) == 0U)
+    {
+        protocol_send();
+    }
 }
 
 /*!
