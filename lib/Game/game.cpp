@@ -63,9 +63,6 @@ void game_update()
     // Update brightness constantly across all states
     brightness_update();
 
-    // Send payload
-    protocol_send();
-
     // Handle state machine logic
     switch (current_state)
     {

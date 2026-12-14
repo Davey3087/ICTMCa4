@@ -36,9 +36,9 @@
 #define STOP_BURST_TICKS \
     ((STOP_BURST_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
 //Stopticks for pause is 0, because the stopburst doesnt need to be clearly defined
-#define STOP_PAUSE_TICKS = STOP_PAUSE_US
+#define STOP_PAUSE_TICKS \
+    ((STOP_PAUSE_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
     
-
 typedef enum
 {
     BURST_STATE_IDLE,

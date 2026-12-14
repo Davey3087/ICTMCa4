@@ -26,7 +26,7 @@ typedef enum
     PROTOCOL_STATE_DONE
 } protocol_state_t;
 
-static protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
+static volatile protocol_state_t protocol_state = PROTOCOL_STATE_IDLE;
 
 static const uint8_t protocol_length_u8 = sizeof(frame_bits) / sizeof(frame_bits[0]);
 
