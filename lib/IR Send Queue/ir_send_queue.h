@@ -4,5 +4,6 @@
 #include <stdbool.h>
 
 bool is_send_queue_empty(void);
+void send_queue_push(uint32_t frame);
 
 #endif
