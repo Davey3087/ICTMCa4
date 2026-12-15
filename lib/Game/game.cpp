@@ -15,6 +15,7 @@
 #include "protocol_handler.h"
 #include "ir_sender.h"
 #include "ir_send_queue.h"
+#include "frame_decoder.h"
 
 #define GAME_UPDATE_DELAY 100U
 
@@ -22,9 +23,6 @@ static uint32_t last_game_update_time_u32 = 0;
 
 // Init state to lobby
 game_state_t current_state = STATE_LOBBY;
-
-// Last received IR frame
-static uint32_t received_frame_u32 = 0;
 
 void game_init()
 {
@@ -104,15 +102,9 @@ void game_update()
         {
             // Store received IR frames
             uint32_t ir_frame_u32;
-            while (ir_receiver_read(&ir_frame_u32))
+            while (ir_receiver_get_new(&ir_frame_u32))
             {
-                received_frame_u32 = ir_frame_u32;
-
-                for (int8_t i = IR_FRAME_BITS - 1; i >= 0; i--)
-                {
-                    Serial.print((received_frame_u32 & (1UL << i)) ? '1' : '0');
-                }
-                Serial.println();
+                frame_update(ir_frame_u32);
             }
 
             uint32_t current_time_u32 = timer_get_millis();
@@ -171,5 +163,6 @@ void game_reset()
 {
     clear_display();
     current_state = STATE_LOBBY;
+    ir_receiver_flush();
     startscreen_init();
 }
