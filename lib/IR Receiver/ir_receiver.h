@@ -8,5 +8,7 @@
 
 void ir_receiver_init(void);
 bool ir_receiver_read(uint32_t *p_frame);
+bool ir_receiver_get_new(uint32_t *p_frame);
+void ir_receiver_flush(void);
 
 #endif /* IR_RECEIVER_H */

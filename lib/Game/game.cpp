@@ -169,5 +169,6 @@ void game_reset()
 {
     clear_display();
     current_state = STATE_LOBBY;
+    ir_receiver_flush();
     startscreen_init();
 }
