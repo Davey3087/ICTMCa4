@@ -8,6 +8,8 @@
 
 #define SEND_QUEUE_START_POSITION        (0U)
 
+#define SEND_QUEUE_NEXT_POSITION         (1U)
+
 // Queue for sending frames
 static volatile uint32_t    send_queue_u32[SEND_QUEUE_SIZE];
 static volatile uint8_t     send_queue_head_u8 = 0U;
@@ -27,17 +29,31 @@ bool is_send_queue_empty()
 }
 
 /*!
-* @brief pushes input number as uint32_t into queue and ups queue head by one, queue head wraps around if it exceeds queue lenght
+* @brief push new frame onto send queue
 */
-void send_queue_push(uint32_t frame)
+bool send_queue_push(uint32_t frame)
 {
-    send_queue_u32[send_queue_head_u8] = frame;
-    send_queue_head_u8++;
+    uint8_t next_head = send_queue_head_u8 + SEND_QUEUE_NEXT_POSITION;
 
-    if (send_queue_head_u8 == SEND_QUEUE_SIZE)
+    if (next_head == SEND_QUEUE_SIZE)
     {
-        send_queue_head_u8 = SEND_QUEUE_START_POSITION;
+        next_head = SEND_QUEUE_START_POSITION;
     }
+
+    if (next_head != send_queue_tail_u8)
+    {
+        send_queue_u32[send_queue_head_u8] = frame;
+        send_queue_head_u8++;
+
+        if (send_queue_head_u8 == SEND_QUEUE_SIZE)
+        {
+            send_queue_head_u8 = SEND_QUEUE_START_POSITION;
+        }
+
+        return true;
+    }
+
+    return false;
 
 }
 
