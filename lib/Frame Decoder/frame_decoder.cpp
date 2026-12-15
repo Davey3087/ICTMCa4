@@ -5,7 +5,7 @@
  */
 
 #include <stddef.h>
-#include "frame_decorder.h"
+#include "frame_decoder.h"
 #include "ir_receiver.h"
 
 

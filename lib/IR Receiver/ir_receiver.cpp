@@ -9,6 +9,7 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include "ir_receiver.h"
+#include "frame_decoder.h"
 
 // Timer1, prescaler 8 at 16 MHz, 1 tick = 0.5 us
 #define TICKS_PER_US                (2U)
@@ -22,10 +23,6 @@
 #define BIT_MIN                     (600U * TICKS_PER_US)
 #define BIT_THRESHOLD               (1260U * TICKS_PER_US)
 #define BIT_MAX                     (2100U * TICKS_PER_US)
-
-// Sequence number bit position in payload
-#define IR_SEQ_SHIFT                (8U)
-#define IR_SEQ_MASK                 (0x03UL)
 
 // For multiple frames
 // For futher expansion, the queue size must be a power of 2!
@@ -162,18 +159,19 @@ bool ir_receiver_read(uint32_t *p_frame)
 bool ir_receiver_get_new(uint32_t *p_frame)
 {
     uint32_t frame_u32;
+    ir_frame_t decoded_frame;
 
     while (ir_receiver_read(&frame_u32))
     {
-        const uint8_t sequence_u8 = (uint8_t)((frame_u32 >> IR_SEQ_SHIFT) & IR_SEQ_MASK);
+        frame_decode(frame_u32, &decoded_frame);
 
-        if (b_seq_valid && (sequence_u8 == last_seq_u8))
+        if (b_seq_valid && (decoded_frame.seq_u8 == last_seq_u8))
         {
             // Repeated frame, skip
             continue;
         }
 
-        last_seq_u8 = sequence_u8;
+        last_seq_u8 = decoded_frame.seq_u8;
         b_seq_valid = true;
         *p_frame = frame_u32;
         return true;
