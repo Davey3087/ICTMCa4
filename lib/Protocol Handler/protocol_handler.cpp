@@ -12,7 +12,7 @@
 #define FRAME_LAST_BIT              (17U)
 
 /*!
- * @brief 
+ * @brief Returns the value of the specified bit in a frame
  */
 static uint8_t get_bit(uint32_t frame, uint8_t bit_number)
 {
