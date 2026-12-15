@@ -23,6 +23,10 @@
 #define BIT_THRESHOLD               (1260U * TICKS_PER_US)
 #define BIT_MAX                     (2100U * TICKS_PER_US)
 
+// Sequence number bit position in payload
+#define IR_SEQ_SHIFT                (8U)
+#define IR_SEQ_MASK                 (0x03UL)
+
 // For multiple frames
 // For futher expansion, the queue size must be a power of 2!
 #define QUEUE_SIZE                  (4U)
@@ -37,6 +41,10 @@ static uint16_t last_edge_u16 = 0U;
 static uint32_t shift_register_u32 = 0U;
 static uint8_t  bit_count_u8 = 0U;
 static bool     b_receiving = false;
+
+// Last accepted sequence number 
+static uint8_t  last_seq_u8 = 0U;
+static bool     b_seq_valid = false;
 
 /*!
  * @brief INT0. Runs every falling edge of IR receiver output
@@ -145,4 +153,45 @@ bool ir_receiver_read(uint32_t *p_frame)
 
     SREG = sreg_u8;
     return b_available;
+}
+
+/*!
+ * @brief Take the oldest frame from the queue that is not a repeat.
+ *        Frame with the same sequence number are discarded
+ */
+bool ir_receiver_get_new(uint32_t *p_frame)
+{
+    uint32_t frame_u32;
+
+    while (ir_receiver_read(&frame_u32))
+    {
+        const uint8_t sequence_u8 = (uint8_t)((frame_u32 >> IR_SEQ_SHIFT) & IR_SEQ_MASK);
+
+        if (b_seq_valid && (sequence_u8 == last_seq_u8))
+        {
+            // Repeated frame, skip
+            continue;
+        }
+
+        last_seq_u8 = sequence_u8;
+        b_seq_valid = true;
+        *p_frame = frame_u32;
+        return true;
+    }
+
+    return false;
+}
+
+/*!
+ * @brief Empty whole queue and forget last sequence number
+ */
+void ir_receiver_flush(void)
+{
+    uint8_t sreg_u8 = SREG;
+
+    cli();
+    queue_tail_u8 = queue_head_u8;
+    SREG = sreg_u8;
+
+    b_seq_valid = false;
 }
