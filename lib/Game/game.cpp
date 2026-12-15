@@ -14,6 +14,7 @@
 #include "routeplanner.h"
 #include "protocol_handler.h"
 #include "ir_sender.h"
+#include "ir_send_queue.h"
 
 #define GAME_UPDATE_DELAY 100U
 
@@ -55,6 +56,7 @@ void game_init()
     led_init();
 
     // Start protocol handler
+    send_queue_push(188995);
     protocol_start();
 }
 
