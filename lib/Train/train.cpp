@@ -20,8 +20,8 @@
 #define TRAIN_SPACING           (6)
 #define TRAIN_CONNECTOR_WIDTH   (6)
 
-// Train movement in pixels per update 
-#define TRAIN_STEP              (5)
+// Train movement in pixels per logic step
+#define TRAIN_STEP              (1)
 
 // Minimum space above a train before a new train can be spawned in the same lane
 #define TRAIN_SPAWN_MARGIN      (10)
@@ -36,6 +36,7 @@ typedef struct
     uint8_t         lane_u8;
     train_type_t    type;
     int16_t         pos_y_u16;
+    int16_t         drawn_y_i16;    // y position currently on screen
 } train_t;
 
 // Prototypes
@@ -91,6 +92,7 @@ bool train_spawn(uint8_t lane_u8, train_type_t type)
                     trains[i].lane_u8 = lane_u8;
                     trains[i].type = type;
                     trains[i].pos_y_u16 = -train_total_height(type);
+                    trains[i].drawn_y_i16 = trains[i].pos_y_u16;
                     b_spawned = true;
                 }
             }
@@ -101,31 +103,42 @@ bool train_spawn(uint8_t lane_u8, train_type_t type)
 }
 
 /*!
- * @brief Move all active trains one step down and redraw them
+ * @brief Move all active trains one step down, does not draw
  */
 void train_update(void)
 {
     for (uint8_t i = 0; i < TRAIN_MAX_COUNT; i++)
     {
+        if (trains[i].b_active)
+        {
+            trains[i].pos_y_u16 += TRAIN_STEP;
+        }
+    }
+}
+
+/*!
+ * @brief Redraw all trains that moved and remove trains that left the screen
+ */
+void train_draw_all(void)
+{
+    for (uint8_t i = 0; i < TRAIN_MAX_COUNT; i++)
+    {
         train_t *p_train = &trains[i];
 
-        // Check if train is active
         if (!p_train->b_active)
         {
             continue;
         }
 
-        int16_t old_y = p_train->pos_y_u16;
-        p_train->pos_y_u16 += TRAIN_STEP;
-
         if (p_train->pos_y_u16 >= (int16_t)LCD_X_MAX)
         {
-            train_remove(p_train, old_y);
+            train_remove(p_train, p_train->drawn_y_i16);
             p_train->b_active = false;
         }
-        else
+        else if (p_train->pos_y_u16 != p_train->drawn_y_i16)
         {
-            train_draw(p_train, old_y); 
+            train_draw(p_train, p_train->drawn_y_i16);
+            p_train->drawn_y_i16 = p_train->pos_y_u16;
         }
     }
 }
@@ -191,14 +204,16 @@ uint16_t train_total_height(train_type_t type)
 }
 
 /*!
- * @brief Redraw a train that moved down by TRAIN_STEP pixels, only the
- *        pixels that change are erased or drawn
+ * @brief Redraw a train that moved down since the last frame, only the
+ *        pixels that change are erased or drawn. The distance moved must be
+ *        smaller than TRAIN_HEIGHT
  */
 void train_draw(const train_t *p_train, int16_t old_y_i16)
 {
     const int16_t left_x_u16 = lane_x_positions_u16[p_train->lane_u8] - (TRAIN_WIDTH / 2);
     const int16_t right_x_u16 = left_x_u16 + TRAIN_WIDTH - 1;
     const int16_t new_y_u16 = p_train->pos_y_u16;
+    const int16_t moved_i16 = new_y_u16 - old_y_i16;
     const int16_t connecter_left_x_u16 = lane_x_positions_u16[p_train->lane_u8] - (TRAIN_CONNECTOR_WIDTH / 2);
     const int16_t connecter_right_x_u16 = connecter_left_x_u16 + TRAIN_CONNECTOR_WIDTH - 1;
 
@@ -212,16 +227,16 @@ void train_draw(const train_t *p_train, int16_t old_y_i16)
         display_erase_fast_h_line(left_x_u16, old_cabin_y + TRAIN_HEIGHT - 1, TRAIN_WIDTH);
 
         // Erase only top segments of vertical lines of cabin
-        display_erase_fast_v_line(left_x_u16, old_cabin_y + 1, TRAIN_STEP);
-        display_erase_fast_v_line(right_x_u16, old_cabin_y + 1, TRAIN_STEP);
+        display_erase_fast_v_line(left_x_u16, old_cabin_y + 1, moved_i16);
+        display_erase_fast_v_line(right_x_u16, old_cabin_y + 1, moved_i16);
 
         // Erase old connector segments
         if (cabin_u8 < (uint8_t)p_train->type - 1)
         {
             int16_t old_connector_y_u16 = old_cabin_y + TRAIN_HEIGHT;
 
-            display_erase_fast_v_line(connecter_left_x_u16, old_connector_y_u16, TRAIN_STEP);
-            display_erase_fast_v_line(connecter_right_x_u16, old_connector_y_u16, TRAIN_STEP);
+            display_erase_fast_v_line(connecter_left_x_u16, old_connector_y_u16, moved_i16);
+            display_erase_fast_v_line(connecter_right_x_u16, old_connector_y_u16, moved_i16);
         }
     }
 
@@ -232,8 +247,8 @@ void train_draw(const train_t *p_train, int16_t old_y_i16)
         const int16_t new_cabin_y_u16 = new_y_u16 + cabin_u8 * (TRAIN_HEIGHT + TRAIN_SPACING);
 
         // Draw new bottom segments of vertical lines of cabin
-        display_draw_fast_v_line(left_x_u16, old_cabin_y_u16 + TRAIN_HEIGHT - 1, TRAIN_STEP);
-        display_draw_fast_v_line(right_x_u16, old_cabin_y_u16 + TRAIN_HEIGHT - 1, TRAIN_STEP);
+        display_draw_fast_v_line(left_x_u16, old_cabin_y_u16 + TRAIN_HEIGHT - 1, moved_i16);
+        display_draw_fast_v_line(right_x_u16, old_cabin_y_u16 + TRAIN_HEIGHT - 1, moved_i16);
 
         // Draw new top & bottom horizontal lines of cabin
         display_draw_fast_h_line(left_x_u16, new_cabin_y_u16, TRAIN_WIDTH);

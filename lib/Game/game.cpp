@@ -18,10 +18,18 @@
 #include "frame_decoder.h"
 #include "debug.h"
 
-// Aim for 20 FPS update rate
-#define GAME_UPDATE_DELAY 50U
+// Nunchuk is read every 10 ms (100 Hz)
+#define INPUT_INTERVAL_MS   (10U)
+// Trains move TRAIN_STEP pixels every 10 ms
+#define TRAIN_INTERVAL_MS   (10U)
+// Screen is redrawn every 50 ms (20 FPS)
+#define RENDER_INTERVAL_MS  (50U)
+// Maximum backlog of train steps that is caught up after a slow loop
+#define TRAIN_MAX_LAG_MS    (100U)
 
-static uint32_t last_game_update_time_u32 = 0;
+static uint32_t last_input_time_u32 = 0;
+static uint32_t last_train_time_u32 = 0;
+static uint32_t last_render_time_u32 = 0;
 
 // Init state to lobby
 game_state_t current_state = STATE_LOBBY;
@@ -90,7 +98,10 @@ void game_update()
                     jake_ui_draw();
                     jake_ui_draw_jake_position();
 
-                    last_game_update_time_u32 = timer_get_millis();
+                    const uint32_t now_u32 = timer_get_millis();
+                    last_input_time_u32 = now_u32;
+                    last_train_time_u32 = now_u32;
+                    last_render_time_u32 = now_u32;
 
                     current_state = STATE_GAME;
                 }
@@ -111,45 +122,55 @@ void game_update()
                 frame_update(ir_frame_u32);
             }
 
-            uint32_t current_time_u32 = timer_get_millis();
-            if ((current_time_u32 - last_game_update_time_u32) < GAME_UPDATE_DELAY)
+            const uint32_t current_time_u32 = timer_get_millis();
+
+            // Input: poll often, react immediately
+            if ((current_time_u32 - last_input_time_u32) >= INPUT_INTERVAL_MS)
             {
-                return;
+                last_input_time_u32 = current_time_u32;
+                nunchuk_update();
+
+                // Check for train spawn command
+                train_check_nunchuk_input();
+
+                // Moves one lane per new joystick push
+                jake_update_position();
             }
 
-            last_game_update_time_u32 += GAME_UPDATE_DELAY;
-
-            // Full frame behind, resync
-            if ((current_time_u32 - last_game_update_time_u32) >= GAME_UPDATE_DELAY)
+            // Logic: move trains at a fixed rate, independent of drawing
+            if ((current_time_u32 - last_train_time_u32) > TRAIN_MAX_LAG_MS)
             {
-                last_game_update_time_u32 = current_time_u32;
+                last_train_time_u32 = current_time_u32 - TRAIN_MAX_LAG_MS;
             }
 
-            // Update nunchuk
-            nunchuk_update();
-
-            // Check for train spawn command
-            train_check_nunchuk_input();
-
-            // Update trains
-            train_update();
-
-            // Redraw lane lines
-            game_draw_lines();
-
-            // Update Jake's position
-            jake_update_position();
-            jake_ui_draw_jake_position();
-
-#if DEBUGGING_MODE
-            debug_update(current_time_u32);
-#endif
+            while ((current_time_u32 - last_train_time_u32) >= TRAIN_INTERVAL_MS)
+            {
+                last_train_time_u32 += TRAIN_INTERVAL_MS;
+                train_update();
+            }
 
             // Check for collision with trains
             if (train_check_collision(jake_get_position()))
             {
                 current_state = STATE_GAME_OVER;
                 gameover_show();
+                break;
+            }
+
+            // Drawing: 20 FPS
+            if ((current_time_u32 - last_render_time_u32) >= RENDER_INTERVAL_MS)
+            {
+                last_render_time_u32 = current_time_u32;
+
+                // Redraw lane lines
+                game_draw_lines();
+                // Jake first: erasing his old label must not damage a train
+                jake_ui_draw_jake_position();
+                train_draw_all();
+
+#if DEBUGGING_MODE
+                debug_update(current_time_u32);
+#endif
             }
             break;
         }
