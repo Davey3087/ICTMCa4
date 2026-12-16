@@ -18,12 +18,16 @@
 #include "frame_decoder.h"
 #include "debug.h"
 
-// Nunchuk is read every 10 ms (100 Hz)
+// Nunchuk is read every 10 ms (100 hz)
 #define INPUT_INTERVAL_MS   (10U)
-// Trains move TRAIN_STEP pixels every 10 ms
+
+// Trains move every 10 ms (100 hz)
+// Still only drawn every RENDER_INTERVAL_MS
 #define TRAIN_INTERVAL_MS   (10U)
+
 // Screen is redrawn every 50 ms (20 FPS)
 #define RENDER_INTERVAL_MS  (50U)
+
 // Maximum backlog of train steps that is caught up after a slow loop
 #define TRAIN_MAX_LAG_MS    (100U)
 
@@ -124,7 +128,7 @@ void game_update()
 
             const uint32_t current_time_u32 = timer_get_millis();
 
-            // Input: poll often, react immediately
+            // Poll nunchuk at a fixed interval, seperate from drawing to avoid input lag
             if ((current_time_u32 - last_input_time_u32) >= INPUT_INTERVAL_MS)
             {
                 last_input_time_u32 = current_time_u32;
@@ -137,7 +141,8 @@ void game_update()
                 jake_update_position();
             }
 
-            // Logic: move trains at a fixed rate, independent of drawing
+            // Move trains at a fixed interval
+            // Catch up on train movement if the loop was slow
             if ((current_time_u32 - last_train_time_u32) > TRAIN_MAX_LAG_MS)
             {
                 last_train_time_u32 = current_time_u32 - TRAIN_MAX_LAG_MS;
@@ -157,14 +162,15 @@ void game_update()
                 break;
             }
 
-            // Drawing: 20 FPS
+            // Drawing at 20 fps
             if ((current_time_u32 - last_render_time_u32) >= RENDER_INTERVAL_MS)
             {
                 last_render_time_u32 = current_time_u32;
 
                 // Redraw lane lines
                 game_draw_lines();
-                // Jake first: erasing his old label must not damage a train
+
+                // Draw jake and trains
                 jake_ui_draw_jake_position();
                 train_draw_all();
 
