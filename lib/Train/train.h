@@ -22,4 +22,6 @@ void train_check_nunchuk_input(void);
 
 bool train_check_collision(uint8_t lane_u8);
 
+void train_draw_all(void);
+
 #endif /* TRAIN_H */
