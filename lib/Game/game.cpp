@@ -16,8 +16,10 @@
 #include "ir_sender.h"
 #include "ir_send_queue.h"
 #include "frame_decoder.h"
+#include "debug.h"
 
-#define GAME_UPDATE_DELAY 100U
+// Aim for 20 FPS update rate
+#define GAME_UPDATE_DELAY 50U
 
 static uint32_t last_game_update_time_u32 = 0;
 
@@ -88,6 +90,8 @@ void game_update()
                     jake_ui_draw();
                     jake_ui_draw_jake_position();
 
+                    last_game_update_time_u32 = timer_get_millis();
+
                     current_state = STATE_GAME;
                 }
                 else if (startscreen_get_role() == ROLE_ROUTEPLANNER)
@@ -112,7 +116,14 @@ void game_update()
             {
                 return;
             }
-            last_game_update_time_u32 = current_time_u32;
+
+            last_game_update_time_u32 += GAME_UPDATE_DELAY;
+
+            // Full frame behind, resync
+            if ((current_time_u32 - last_game_update_time_u32) >= GAME_UPDATE_DELAY)
+            {
+                last_game_update_time_u32 = current_time_u32;
+            }
 
             // Update nunchuk
             nunchuk_update();
@@ -129,6 +140,10 @@ void game_update()
             // Update Jake's position
             jake_update_position();
             jake_ui_draw_jake_position();
+
+#if DEBUGGING_MODE
+            debug_update(current_time_u32);
+#endif
 
             // Check for collision with trains
             if (train_check_collision(jake_get_position()))
