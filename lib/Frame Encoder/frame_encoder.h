@@ -1,0 +1,8 @@
+#ifndef FRAME_ENCODER_H
+#define FRAME_ENCODER_H
+
+#include <stdint.h>
+
+uint32_t encode_frame(uint8_t sender, uint8_t command, uint8_t data, uint8_t seq);
+
+#endif
