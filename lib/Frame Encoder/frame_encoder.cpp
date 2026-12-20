@@ -18,6 +18,15 @@
 
 #define CRC8_POLY               (0x07U)
 
+#define SEQ_NUMBER_MAX          (3U)
+#define SEQ_NUMBER_MIN          (0U)
+
+#define COMMAND_OBJECT_LANE_MAX (4U)
+#define COMMAND_PLAYER_POSITION (5U)
+#define COMMAND_POWER_UP        (6U)
+#define COMMAND_GAME_STATUS     (7U)
+#define SENDER_ID               (0U)
+
 /*!
  * @brief calculate crc8 based on encode_frame
  */
@@ -59,5 +68,25 @@ uint32_t encode_frame(uint8_t sender, uint8_t command, uint8_t data, uint8_t seq
     frame_u32 |= (static_cast<uint32_t>(crc_u8) & FRAME_CRC_MASK) << FRAME_CRC_SHIFT;
 
     return frame_u32;
+
+}
+
+/*!
+ * @brief Returns current sequence number and ups it by one for next call
+ */
+static uint8_t next_seq_number()
+{
+    static uint8_t seq_number_u8 = SEQ_NUMBER_MIN;
+
+    uint8_t current_seq_number_u8 = seq_number_u8;
+
+    seq_number_u8++;
+
+    if (seq_number_u8 > SEQ_NUMBER_MAX)
+    {
+        seq_number_u8 = SEQ_NUMBER_MIN;
+    }
+
+    return current_seq_number_u8;
 
 }
