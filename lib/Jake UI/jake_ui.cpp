@@ -175,7 +175,11 @@ void jake_ui_draw_player_position(int8_t position_i8, const char *p_label)
  */
 void jake_ui_draw_jake_position(void)
 {
-    jake_ui_draw_player_position(jake_get_position(), "Jake");
+    // Only redraw after a lane change, saves time and prevents flicker
+    if (jake_get_position() != previous_position_u8)
+    {
+        jake_ui_draw_player_position(jake_get_position(), "Jake");
+    }
 }
 
 /*!

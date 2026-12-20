@@ -15,6 +15,8 @@
 #define DATA_BURST_US           (420UL)
 #define ZERO_LOW_US             (420UL)
 #define ONE_LOW_US              (1260UL)
+#define STOP_BURST_US           (800UL)
+#define STOP_PAUSE_US           (0UL)
 
 // One timer tick is 211 CPU cycles at 16 cycles per us (13.1875 us)
 // must match TIMER2_COMPARE_VALUE in timer.cpp
@@ -31,7 +33,12 @@
     ((ZERO_LOW_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
 #define ONE_LOW_TICKS \
     ((ONE_LOW_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
-
+#define STOP_BURST_TICKS \
+    ((STOP_BURST_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
+//Stopticks for pause is 0, because the stopburst doesnt need to be clearly defined
+#define STOP_PAUSE_TICKS \
+    ((STOP_PAUSE_US * CPU_CYCLES_PER_US) / CPU_CYCLES_PER_TICK)
+    
 typedef enum
 {
     BURST_STATE_IDLE,
@@ -84,6 +91,14 @@ void led_send_one(void)
 void led_send_zero(void)
 {
     led_run_burst(DATA_BURST_TICKS, ZERO_LOW_TICKS);
+}
+
+/*!
+ * @brief Send the stop burst
+ */
+void led_stop_burst(void)
+{
+    led_run_burst(STOP_BURST_TICKS, STOP_PAUSE_TICKS);
 }
 
 /*!
