@@ -14,6 +14,9 @@
 #define LANE_COUNT              (5U)
 #define TRAIN_MAX_COUNT         (10U)
 
+// Maximum amount of different objects in the game (e.g. single train, double train, cargo train) 
+#define OBJECT_AMOUNT           (7U)
+
 // Train dimensions
 #define TRAIN_WIDTH             (24)
 #define TRAIN_HEIGHT            (36)
@@ -29,6 +32,17 @@
 // Jake hitbox
 #define JAKE_HITBOX_TOP         (218)
 #define JAKE_HITBOX_BOTTOM      (230)
+
+uint8_t object_values[100];
+uint8_t object_weights[OBJECT_AMOUNT];
+uint8_t current_pos_u8 = 0;
+
+
+//Struct for randomising the trains, has nothing to do with drawing/saving them
+struct {
+  uint8_t object_type_u8;
+  uint8_t object_weight_u8;
+} train_single, train_double, train_triple, might, tempus, dog, train_cargo;
 
 typedef struct
 {
@@ -54,10 +68,55 @@ static train_t trains[TRAIN_MAX_COUNT];
  */
 void train_init(void)
 {
+    enterPhaseOne();
+    changeWeights();
+
     for (uint8_t i = 0; i < TRAIN_MAX_COUNT; i++)
     {
         trains[i].b_active = false;
     }
+
+
+}
+
+//enterPhaseOne also counts as an init in some way
+void enterPhaseOne() {
+  train_single.object_type_u8 = 1;
+  train_double.object_type_u8 = 2;
+  train_triple.object_type_u8 = 3;
+  might.object_type_u8 = 4;
+  tempus.object_type_u8 = 5;
+  dog.object_type_u8 = 6;
+  train_cargo.object_type_u8 = 7;
+
+  train_single.object_weight_u8 = 40;
+  train_double.object_weight_u8 = 30;
+  train_triple.object_weight_u8 = 15;
+  might.object_weight_u8 = 6;
+  tempus.object_weight_u8 = 5;
+  dog.object_weight_u8 = 2;
+  train_cargo.object_weight_u8 = 2;
+}
+
+void changeWeights(){
+  addWeights(train_single.object_type_u8, train_single.object_weight_u8);
+  addWeights(train_double.object_type_u8, train_double.object_weight_u8);
+  addWeights(train_triple.object_type_u8, train_triple.object_weight_u8);
+  addWeights(might.object_type_u8, might.object_weight_u8);
+  addWeights(tempus.object_type_u8, tempus.object_weight_u8);
+  addWeights(dog.object_type_u8, dog.object_weight_u8);
+  addWeights(train_cargo.object_type_u8, train_cargo.object_weight_u8);
+}
+
+void addWeights(uint8_t number, uint8_t weight) {
+  if (current_pos_u8 < sizeof(object_values)) {
+    for (uint16_t i = 0; i < weight; i++) {
+      object_values[current_pos_u8] = number;
+      current_pos_u8++;
+    }
+  } else {
+    current_pos_u8 = 0;
+  }
 }
 
 /*!

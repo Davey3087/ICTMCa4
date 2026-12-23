@@ -7,3 +7,5 @@
 .idea/workspace.xml
 compile_commands.json
 .vscode
+.vscode/launch.json
+.vscode/c_cpp_properties.json
